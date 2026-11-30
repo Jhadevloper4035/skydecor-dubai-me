@@ -12,7 +12,7 @@ export const catalogs = [
     description:
       "Explore premium Decorative HPL featuring elegant textures, contemporary patterns, and durable finishes for residential and commercial interiors.",
     image: "https://rantechnology.in/skydecor/design-master.png",
-    pdf: "https://rantechnology.in/skydecor/dubai-design-master.pdf",
+    pdf: "/catalogs/dubai-master.pdf",
     fileName: "Design_Master_1mm_Plus.pdf",
   },
   {

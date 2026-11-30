@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import test from "node:test";
 
 import { catalogCategories, catalogs } from "../data/catalogs.js";
@@ -17,6 +18,10 @@ test("catalog library contains valid categorized downloads", () => {
     assert.ok(categories.has(catalog.category));
     assert.ok(catalog.title.length > 0);
     assert.match(catalog.image, /^https:\/\/rantechnology\.in\/skydecor\/.+\.(png|jpe?g|webp)$/);
-    assert.match(catalog.pdf, /^https:\/\/rantechnology\.in\/skydecor\/.+\.pdf$/);
+    if (catalog.pdf.startsWith("/")) {
+      assert.ok(existsSync(new URL(`../public${catalog.pdf}`, import.meta.url)));
+    } else {
+      assert.match(catalog.pdf, /^https:\/\/rantechnology\.in\/skydecor\/.+\.pdf$/);
+    }
   }
 });

@@ -61,7 +61,7 @@ export default function MobileMenu() {
 
               <li className="nav-mb-item">
                 <div
-                  className={`mb-menu-link mobile-menu-row ${
+                  className={`mb-menu-link mobile-menu-row ${isRangeMenuOpen ? "" : "collapsed"} ${
                     productMenuLinks.some((link) => isSameSection(pathname, link.href))
                       ? "active"
                       : ""
@@ -140,7 +140,7 @@ export default function MobileMenu() {
 
               <li className="nav-mb-item">
                 <div
-                  className={`mb-menu-link mobile-menu-row ${
+                  className={`mb-menu-link mobile-menu-row ${isResourcesMenuOpen ? "" : "collapsed"} ${
                     otherPageLinks.some((link) => isSameSection(pathname, link.href))
                       ? "active"
                       : ""
