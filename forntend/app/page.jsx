@@ -35,7 +35,7 @@ export const metadata = {
 };
 
 
-export default function Home() {
+export default function Home({ palette }) {
   const organization = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -52,21 +52,22 @@ export default function Home() {
     sameAs: contactDetails.socialLinks.filter((link) => link.className !== "social-whatsapp").map((link) => link.href),
   };
   return (
-    <main>
+    <main className={`sd-homepage${palette ? ` sd-homepage--${palette}` : ""}`}>
       <link rel="preload" as="image" href="/images/banners/hero-banner-mobile-optimized.webp" media="(max-width: 767px)" />
       <link rel="preload" as="image" href="/images/banners/hero-banner-tablet-optimized.webp" media="(min-width: 768px) and (max-width: 1024px)" />
       <link rel="preload" as="image" href="/images/banners/hero-banner-optimized.webp" media="(min-width: 1025px)" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
       <h1 className="visually-hidden">Decorative HPL and Interior Surfaces in Dubai</h1>
       <Hero />
-      <CategorySection />
-      <Products parentClass="flat-spacing sd-home-products" />
+      <CategorySection buttonClass={palette ? "btn-default" : "btn-line"} />
+      <Products parentClass="flat-spacing sd-home-products" buttonClass={palette ? "btn-default" : "btn-line"} />
       <VideoSection />
       <AboutUs />
       <OurServices />
       <CtaBox />
       <WhyChooseUs />
-      <Blogs parentClass="flat-spacing sd-home-journal" />
+      {/* Blog section is temporarily hidden on the colour previews. */}
+      {!palette && <Blogs parentClass="flat-spacing sd-home-journal" />}
     </main>
   );
 }

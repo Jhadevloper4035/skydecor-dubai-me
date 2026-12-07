@@ -38,7 +38,7 @@ const getProductCollection = (product = {}) => {
   };
 };
 
-export default function Products3({ parentClass = "flat-spacing-3" }) {
+export default function Products3({ parentClass = "flat-spacing-3", buttonClass = "btn-line" }) {
   const [products, setProducts] = useState(localProducts);
   const [activeTabKey, setActiveTabKey] = useState("");
 
@@ -145,7 +145,7 @@ export default function Products3({ parentClass = "flat-spacing-3" }) {
               <div className="sec-btn text-center">
                 <Link
                   href={activeTab?.href || "/products"}
-                  className="btn-line"
+                  className={buttonClass}
                 >
                   View All Products
                 </Link>

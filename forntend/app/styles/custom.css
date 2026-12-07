@@ -4283,6 +4283,51 @@ a:focus {
     background-position: right center;
 }
 
+.sd-homepage .btn-default {
+    background: var(--home-button-color, #00679a);
+}
+
+.sd-homepage--blue {
+    --home-button-color: #00679a;
+    --accent-color: #00547e;
+    --accent-secondary-color: #67a6c1;
+    --bg-color: #eaf3f6;
+    --secondary-color: #f5fafb;
+}
+
+body:has(.sd-homepage--blue) #header .header-bottom {
+    background-color: #00679a;
+}
+
+body:has(.sd-homepage--blue) .sd-footer {
+    --sd-footer-bg: #333;
+}
+
+body:has(.sd-homepage--blue) #header .nav-icon-item:hover {
+    border-color: #00679a;
+    background-color: #00679a;
+}
+
+body:has(.sd-homepage--blue) #header .nav-search .nav-icon-item:hover svg path {
+    stroke: #fff;
+}
+
+.sd-homepage--green {
+    --home-button-color: #28654e;
+    --accent-color: #285a45;
+    --accent-secondary-color: #86aa91;
+    --bg-color: #eaf1ea;
+    --secondary-color: #f6f9f4;
+}
+
+.sd-homepage--terracotta {
+    --home-button-color: #9a493b;
+    --accent-color: #844135;
+    --accent-secondary-color: #c9977f;
+    --bg-color: #f5ece5;
+    --secondary-color: #fbf7f2;
+}
+
 .btn-default::before {
     content: '';
     position: absolute;
@@ -4290,7 +4335,7 @@ a:focus {
     right: 24px;
     width: 12px;
     height: 12px;
-    /* background-image: url('../images/arrow-white.svg'); */
+    background-image: url('/images/arrow-white.svg');
     background-repeat: no-repeat;
     background-position: center center;
     background-size: cover;

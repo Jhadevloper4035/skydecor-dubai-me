@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-export default function Banner() {
+export default function Banner({ buttonClass = "btn-line" }) {
   return (
     <section className="flat-spacing sd-home-collections">
       <div className="container wow fadeInUp" data-wow-duration="1s" data-wow-delay="0s">
@@ -35,7 +35,7 @@ export default function Banner() {
               <div className="box-btn">
                 <Link
                   href="/products/product-type/decorative-hpl/category/design-master"
-                  className="btn-line"
+                  className={buttonClass}
                 >
                   View Products
                 </Link>
@@ -66,7 +66,7 @@ export default function Banner() {
               <div className="box-btn">
                 <Link
                   href="/products/product-type/decorative-hpl/category/ambience"
-                  className="btn-line"
+                  className={buttonClass}
                 >
                   View Products
                 </Link>
