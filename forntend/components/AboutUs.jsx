@@ -22,9 +22,8 @@ export default function AboutUs() {
           </div>
           <div className="col-lg-6">
             <div className="about-us-simple__content">
-              <p className="about-us-simple__eyebrow">About Skydecor</p>
               <h2 className="about-us-simple__title">
-                HPL Made For Better Spaces
+                About Skydecor
               </h2>
               <div className="about-us-simple__story">
                 {companyStory.map((paragraph) => (

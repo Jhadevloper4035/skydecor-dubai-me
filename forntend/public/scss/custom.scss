@@ -321,7 +321,6 @@ h3 {
 }
 
 @media (min-width: 1200px) {
-  #header.header-style-4 .main-header .wrapper-header > .col-xl-5,
   #header.header-style-4 .main-header .wrapper-header-right,
   #header.header-style-4 .main-header .logo-header {
     display: flex;
@@ -334,7 +333,7 @@ h3 {
   }
 
   #header.header-style-4 .main-header .logo-header {
-    justify-content: center;
+    justify-content: flex-start;
     line-height: 0;
   }
 }

@@ -12,23 +12,6 @@ export default function Header1() {
       <div className="main-header">
         <div className="container">
           <div className="row wrapper-header align-items-center">
-            <div className="col-xl-5 d-none d-xl-block">
-              <ul className="sd-header-contact">
-                <li>
-                  <a href={contactDetails.phones[0].href}>
-                    <i className="icon icon-phone" aria-hidden="true" />
-                    {contactDetails.phones[0].label}
-                  </a>
-                </li>
-                <li>
-                  <a href={contactDetails.emails[1].href}>
-                    <i className="icon icon-mail" aria-hidden="true" />
-                    {contactDetails.emails[1].label}
-                  </a>
-                </li>
-              </ul>
-            </div>
-
             <div className="col-md-4 col-3 d-xl-none">
               <a
                 href="#mobileMenu"
@@ -40,7 +23,7 @@ export default function Header1() {
               </a>
             </div>
 
-            <div className="col-xl-2 col-md-4 col-6 text-center">
+            <div className="col-xl-6 col-md-4 col-6 text-center">
               <Link href="/" className="logo-header">
                 <Image
                   alt="logo"
@@ -52,7 +35,7 @@ export default function Header1() {
               </Link>
             </div>
 
-            <div className="col-xl-5 col-md-4 col-3">
+            <div className="col-xl-6 col-md-4 col-3">
               <div className="wrapper-header-right">
                 <ul className="nav-icon d-flex justify-content-end align-items-center">
                   <li className="nav-search">

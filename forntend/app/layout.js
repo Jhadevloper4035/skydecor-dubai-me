@@ -20,6 +20,7 @@ import QuickView from "@/components/modals/QuickView";
 import Compare from "@/components/modals/Compare";
 import MobileMenu from "@/components/modals/MobileMenu";
 import SearchModal from "@/components/modals/SearchModal";
+import { contactDetails } from "@/data/contactDetails";
 
 export default function RootLayout({ children }) {
   const pathname = usePathname();
@@ -135,6 +136,15 @@ export default function RootLayout({ children }) {
             <Header1 />
             <div id="wrapper">{children}</div>
             <Footer1 />
+            <a
+              className="sd-floating-whatsapp"
+              href={contactDetails.whatsapp.href}
+              aria-label={contactDetails.whatsapp.label}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <i className="fab fa-whatsapp" aria-hidden="true" />
+            </a>
             <QuickView />
             <Compare />
             <MobileMenu />

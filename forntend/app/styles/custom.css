@@ -16677,3 +16677,31 @@ header.main-header .header-sticky.active {
     display: inline-flex !important;
   }
 }
+
+.sd-floating-whatsapp {
+  position: fixed;
+  left: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  font-size: 32px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+}
+
+.sd-floating-whatsapp:hover,
+.sd-floating-whatsapp:focus-visible {
+  background: #128c4a;
+  color: #fff;
+}
+
+.sd-floating-whatsapp:focus-visible {
+  outline: 3px solid #181818;
+  outline-offset: 3px;
+}
