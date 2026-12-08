@@ -17,7 +17,7 @@ export default function Banner({ buttonClass = "btn-line" }) {
           </div>
           <div className="banner-text style-2 bg-brown-2 mb-0 sd-home-collection-card__content">
             <div className="box-title sd-home-collection-card__heading">
-              <p className="text-btn-uppercase">Product Type</p>
+              <p className="text-btn-uppercase">Skydecor HPL</p>
               <h2 className="banner-heading">Design Master</h2>
             </div>
             <div className="sd-home-collection-card__details">
@@ -48,7 +48,7 @@ export default function Banner({ buttonClass = "btn-line" }) {
         <div className="tf-grid-layout md-col-2 radius-20 gap-0 overflow-hidden sd-home-collection-card">
           <div className="banner-text style-2 bg-brown-2 mb-0 sd-home-collection-card__content">
             <div className="box-title sd-home-collection-card__heading">
-              <p className="text-btn-uppercase">Product Type</p>
+              <p className="text-btn-uppercase">Skydecor HPL</p>
               <h2 className="banner-heading">Ambience collection</h2>
             </div>
             <div className="sd-home-collection-card__details">

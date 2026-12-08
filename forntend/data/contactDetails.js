@@ -1,5 +1,6 @@
 const salesOfficeAddress =
   "Al Saqr Business Tower, Trade Centre Second, Office A-89, Dubai-237810, United Arab Emirates";
+const whatsappHref = "https://wa.me/971588939560";
 
 export const contactDetails = {
   companyName: "skydecor Dubai",
@@ -37,33 +38,27 @@ export const contactDetails = {
   ],
   whatsapp: {
     label: "Chat with us on WhatsApp",
-    href: "https://alvo.chat/3Ijc",
+    href: whatsappHref,
   },
   mapEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(salesOfficeAddress)}&output=embed`,
   socialLinks: [
     {
-      href: "https://www.facebook.com/skydecorlam",
+      href: "https://www.facebook.com/Skydecormiddleeast",
       className: "social-facebook",
       iconClass: "fab fa-facebook-f fa-xs",
       label: "Facebook",
     },
     {
-      href: "https://www.instagram.com/skydecorindia/",
+      href: "https://www.instagram.com/skydecor.me/?hl=en",
       className: "social-instagram",
       iconClass: "fab fa-instagram fa-xs",
       label: "Instagram",
     },
     {
-      href: "https://alvo.chat/3Ijc",
+      href: whatsappHref,
       className: "social-whatsapp",
       iconClass: "fab fa-whatsapp fa-xs",
       label: "WhatsApp",
-    },
-    {
-      href: "https://www.youtube.com/@skydecorindia",
-      className: "social-youtube",
-      iconClass: "fab fa-youtube fa-xs",
-      label: "YouTube",
     },
   ],
 };

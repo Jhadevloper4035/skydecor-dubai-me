@@ -2,15 +2,6 @@
 
 export const slides = [
   {
-    imgSrc: "/images/banners/hero-banner-optimized.webp",
-    tabletImgSrc: "/images/banners/hero-banner-tablet-optimized.webp",
-    mobileImgSrc: "/images/banners/hero-banner-mobile-optimized.webp",
-    alt: "A modern living room featuring Skydecor decorative surfaces",
-    subheading: "Skydecor Dubai HPL",
-    heading: "Premium 1mm HPL",
-    btnText: "Explore Collection",
-  },
-  {
     imgSrc: "/images/banners/banner2.webp",
     mobileImgSrc: "/images/banners/banner2-mobile-optimized.webp",
     alt: "skydecor-hpl",

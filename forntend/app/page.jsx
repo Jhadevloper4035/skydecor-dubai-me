@@ -53,9 +53,8 @@ export default function Home({ palette }) {
   };
   return (
     <main className={`sd-homepage${palette ? ` sd-homepage--${palette}` : ""}`}>
-      <link rel="preload" as="image" href="/images/banners/hero-banner-mobile-optimized.webp" media="(max-width: 767px)" />
-      <link rel="preload" as="image" href="/images/banners/hero-banner-tablet-optimized.webp" media="(min-width: 768px) and (max-width: 1024px)" />
-      <link rel="preload" as="image" href="/images/banners/hero-banner-optimized.webp" media="(min-width: 1025px)" />
+      <link rel="preload" as="image" href="/images/banners/banner2-mobile-optimized.webp" media="(max-width: 767px)" />
+      <link rel="preload" as="image" href="/images/banners/banner2.webp" media="(min-width: 768px)" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
       <h1 className="visually-hidden">Decorative HPL and Interior Surfaces in Dubai</h1>
       <Hero />

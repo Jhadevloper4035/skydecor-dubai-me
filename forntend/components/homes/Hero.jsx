@@ -61,6 +61,8 @@ export default function Hero() {
                     src={slide.imgSrc}
                     width={1920}
                     height={803}
+                    fetchPriority={index === 0 ? "high" : undefined}
+                    loading={index === 0 ? "eager" : "lazy"}
                   />
                 </picture>
               ) : (

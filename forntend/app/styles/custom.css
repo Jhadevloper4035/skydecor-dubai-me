@@ -4303,6 +4303,11 @@ body:has(.sd-homepage--blue) .sd-footer {
     --sd-footer-bg: #333;
 }
 
+body:has(.sd-homepage--blue) .sd-footer__social a:hover {
+    background: #00679a;
+    color: #fff;
+}
+
 body:has(.sd-homepage--blue) #header .nav-icon-item:hover {
     border-color: #00679a;
     background-color: #00679a;
@@ -4313,11 +4318,38 @@ body:has(.sd-homepage--blue) #header .nav-search .nav-icon-item:hover svg path {
 }
 
 .sd-homepage--green {
-    --home-button-color: #28654e;
-    --accent-color: #285a45;
-    --accent-secondary-color: #86aa91;
-    --bg-color: #eaf1ea;
-    --secondary-color: #f6f9f4;
+    --home-button-color: #1c1c1c;
+    --accent-color: #765b1d;
+    --accent-secondary-color: #c6a85c;
+    --bg-color: #f2eee5;
+    --secondary-color: #fbf9f4;
+}
+
+.sd-homepage--green .sd-home-collections {
+    background: var(--secondary-color);
+}
+
+.sd-homepage--green .sd-home-collection-card__content {
+    background: #f2eee5;
+}
+
+body:has(.sd-homepage--green) .sd-footer {
+    --sd-footer-bg: #1c1c1c;
+}
+
+body:has(.sd-homepage--green) #header .nav-icon-item:hover,
+body:has(.sd-homepage--green) .sd-footer__social a:hover {
+    border-color: #c6a85c;
+    background-color: #c6a85c;
+    color: #1c1c1c;
+}
+
+body:has(.sd-homepage--green) #header .nav-icon-item:hover i {
+    color: #1c1c1c;
+}
+
+body:has(.sd-homepage--green) #header .nav-search .nav-icon-item:hover svg path {
+    stroke: #1c1c1c;
 }
 
 .sd-homepage--terracotta {
