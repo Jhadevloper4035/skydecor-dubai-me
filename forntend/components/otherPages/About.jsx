@@ -7,8 +7,7 @@ import WhyChooseUs from "@/components/WhyChooseUs";
 import DirectorSection from "@/components/otherPages/DirectorSection";
 
 const companyStory = [
-  "Established in 2016, skydecor creates decorative, acrylic, and PVC HPL with a focus on design, precision, and dependable quality.",
-  "Our advanced manufacturing facilities and Dubai warehouse support customers across the Middle East and global markets with versatile surfaces for modern interiors.",
+  "In 2024, Skydecor established its warehouse in Dubai to serve customers across the UAE and Middle East with premium PVC, Acrylic, and Decorative HPL solutions. With a focus on quality, timely delivery, and exceptional service, we offer a diverse range of modern designs and timeless finishes for architects, interior designers, furniture manufacturers, and industry professionals.",
 ];
 
 const commitments = [
@@ -140,7 +139,7 @@ export default function About() {
 
             <div className="banner-text style-2 mb-0 sd-about-story__content">
               <div className="box-title">
-                <p className="text-btn-uppercase">skydecor HPL</p>
+                <p className="text-btn-uppercase">HPL made for better surfaces</p>
                 <h2 className="banner-heading">
                  About Skydecor
                 </h2>

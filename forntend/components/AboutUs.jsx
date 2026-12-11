@@ -1,8 +1,9 @@
 import Link from "next/link";
 
 const companyStory = [
-  "Established in 2016, skydecor creates decorative, acrylic, and PVC HPL with a focus on design, precision, and dependable quality.",
-  "Our advanced manufacturing facilities and Dubai warehouse support customers across the Middle East and global markets with versatile surfaces for modern interiors.",
+  "Established in 2015, Skydecor is a premium HPL brand committed to innovation, quality, and design excellence. With a diverse range of HPL products, including PVC, Acrylic, and Decorative HPL, we bring together contemporary designs, exceptional finishes, and lasting quality to transform interior spaces.",
+  "In 2024, Skydecor proudly expanded its international presence by establishing a warehouse in Dubai, UAE. This strategic expansion strengthens our commitment to serving customers across the UAE and the wider Middle East with better product availability, efficient deliveries, and premium HPL solutions.",
+  "Combining Indian expertise with a growing presence in Dubai, Skydecor caters to architects, interior designers, furniture manufacturers, and industry professionals, delivering innovative surface solutions that inspire modern living.",
 ];
 
 export default function AboutUs() {
