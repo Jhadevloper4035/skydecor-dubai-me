@@ -5,11 +5,12 @@ import Footer1 from "@/components/footers/Footer1";
 import GlobalSpinner from "@/components/common/GlobalSpinner";
 import LegacyScripts from "@/components/common/LegacyScripts";
 import RouteLoadingController from "@/components/common/RouteLoadingController";
+import { PageBannerProvider } from "@/components/banners/PageBanners";
 
 import "bootstrap/dist/css/bootstrap.min.css";
 import "swiper/css/bundle";
 import { usePathname } from "next/navigation";
-import "./styles/global.scss";
+import "@/public/assets/styles/global.scss";
 
 
 import { Suspense, useEffect, useState } from "react";
@@ -99,8 +100,8 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100..900;1,100..900&display=swap"
         />
-        <link rel="stylesheet" href="/fonts/font-icons.css" />
-        <link rel="stylesheet" href="/css/animate.css" />
+        <link rel="stylesheet" href="/assets/styles/font-icons.css" />
+        <link rel="stylesheet" href="/assets/styles/vendor/animate.css" />
         <link
           rel="icon"
           type="image/png"
@@ -134,7 +135,7 @@ export default function RootLayout({ children }) {
               <RouteLoadingController />
             </Suspense>
             <Header1 />
-            <div id="wrapper">{children}</div>
+            <div id="wrapper"><PageBannerProvider>{children}</PageBannerProvider></div>
             <Footer1 />
             <a
               className="sd-floating-whatsapp"

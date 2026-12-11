@@ -10,9 +10,7 @@ const config = [
       "tmp/header-alignment/**",
       "node_modules/**",
       "out/**",
-      "public/js/**",
-      "public/css/**",
-      "public/scss/**",
+      "public/assets/js/**",
     ],
   },
   {

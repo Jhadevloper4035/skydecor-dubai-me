@@ -4,6 +4,8 @@ SkyDecor Dubai is a MERN stack laminate discovery platform. It helps users explo
 
 It includes a React/Next.js frontend, an Express.js REST API, MongoDB persistence with Mongoose, Docker-based local and production runtime configs, and seed data for laminate products and QR codes.
 
+This repository serves the dynamic public website and collects public enquiries. It does not provide customer login, an admin interface, or admin account creation; admin access and setup are handled by a separate server.
+
 The project is structured so it can be extended into a cloud deployment workflow using Docker images, Kubernetes, AWS infrastructure, and a CI/CD pipeline.
 
 ## Project Structure
@@ -12,7 +14,7 @@ The project is structured so it can be extended into a cloud deployment workflow
 .
 ├── backend/                 # Express API, MongoDB models, validators, seed scripts
 ├── forntend/                # Next.js frontend app
-├── docs/                    # Backend, auth, Docker, MongoDB, and upload docs
+├── docs/                    # Project and deployment documentation
 ├── docker-compose.yaml      # Development frontend + backend
 ├── docker-compose.prod.yaml # Production Nginx + frontend + backend
 └── init-mongo.js            # Optional local MongoDB initialization script
@@ -24,7 +26,7 @@ The project is structured so it can be extended into a cloud deployment workflow
 
 - MongoDB: database layer for products, QR codes, and application data
 - Express.js: backend REST API
-- JWT authentication: admin and superadmin access control for protected backend operations
+- Public API: catalogue reads, QR scans, and enquiry submissions; administration is handled separately
 - React/Next.js: frontend application
 - Node.js: backend runtime
 - Docker: containerized frontend and backend services
@@ -76,8 +78,6 @@ URLENCODED_BODY_LIMIT=1mb
 UPLOAD_MAX_IMAGE_BYTES=5mb
 UPLOAD_MAX_BATCH_FILES=10
 UPLOAD_ALLOW_SVG=false
-JWT_SECRET=change-this-to-a-random-32-character-minimum-secret
-JWT_EXPIRES_IN=1d
 ```
 
 For team development, point `MONGO_URI` at a shared MongoDB Atlas development database, not the production database.
@@ -106,11 +106,6 @@ URLENCODED_BODY_LIMIT=1mb
 UPLOAD_MAX_IMAGE_BYTES=5mb
 UPLOAD_MAX_BATCH_FILES=10
 UPLOAD_ALLOW_SVG=false
-JWT_SECRET=change-this-to-a-random-32-character-minimum-secret
-JWT_EXPIRES_IN=1d
-BOOTSTRAP_SUPERADMIN_NAME=Super Admin
-BOOTSTRAP_SUPERADMIN_EMAIL=admin@example.com
-BOOTSTRAP_SUPERADMIN_PASSWORD=change-this-password
 ```
 
 ## Install Dependencies
@@ -154,8 +149,6 @@ Detailed backend docs:
 
 - [Backend overview](docs/docs.md)
 - [Swagger API documentation](docs/SWAGGER_API_DOCUMENTATION.md)
-- [Authentication and authorization](docs/AUTHENTICATION_AUTHORIZATION.md)
-- [S3 presigned uploads](docs/S3_PRESIGNED_UPLOADS.md)
 - [MongoDB setup](docs/MONGODB_SETUP.md)
 
 QR code endpoints:
@@ -305,31 +298,13 @@ EC2_HOST_FINGERPRINT=SHA256:your-ec2-host-fingerprint
 PROD_NGINX_HTTP_PORT=80
 PROD_MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/skydecor?retryWrites=true&w=majority
 PROD_ALLOWED_ORIGINS=https://skydecor.me,https://www.skydecor.me
-PROD_JWT_SECRET=generate-a-random-secret-at-least-32-characters-long
-PROD_JWT_EXPIRES_IN=1d
-# Optional: set only for first deploy to create the first superadmin, then remove or leave empty
-BOOTSTRAP_SUPERADMIN_NAME=Super Admin
-BOOTSTRAP_SUPERADMIN_EMAIL=admin@example.com
-BOOTSTRAP_SUPERADMIN_PASSWORD=change-this-password
 ```
 
 Add these in GitHub at **Repository Settings -> Secrets and variables -> Actions -> New repository secret**. Do not commit the real values to the repository.
 
 The EC2 instance must have Docker and Docker Compose installed. The deploy workflow writes `.env.production` into `EC2_APP_DIR`, logs in to Docker Hub, pulls the new image, and restarts the production compose stack.
 
-Admin login endpoint:
-
-```http
-POST /api/v1/auth/login
-```
-
-Use the returned token for protected admin routes:
-
-```http
-Authorization: Bearer <token>
-```
-
-Public website users do not need to log in. Public reads and enquiry submissions remain open; create/update/delete/upload/admin-management routes require `admin` or `superadmin` access.
+This deployment has no user login, admin account creation, content-management endpoints, or image-upload endpoints. It serves public website data and accepts public enquiries and job applications. The separate admin server manages content and accounts against the same database.
 
 Pipeline stages:
 
@@ -400,3 +375,55 @@ npm run lint
 ## Git Notes
 
 This repository ignores local dependencies, build outputs, logs, environment files, local database files, and editor/tooling artifacts. Commit `package-lock.json` files so installs stay reproducible.
+
+### Blog, catalogue and certificate content
+
+From `backend`, run `NODE_ENV=development npm run seed:site-content` to insert the
+provided blogs, catalogues and certificates into the development database. The
+seed adds missing records by blog slug or library key and does not overwrite
+existing content. For production, run the same command with
+`NODE_ENV=production` in the backend environment after deploying the new code.
+The seed also inserts the existing homepage slides, events, and Design Ideas pages. The public website reads blogs from
+`/api/v1/blogs`, catalogues from `/api/v1/catalogs`, certificates from
+`/api/v1/certificates`, events from `/api/v1/events`, Design Ideas from
+`/api/v1/design-ideas`, and active homepage slides from `/api/v1/home-slides`.
+The separately hosted admin server manages these records directly in the shared
+database; this website only reads the public content endpoints. See `/api-docs`
+for the public endpoint fields. Slide image paths support desktop,
+tablet and mobile images; sort order and active status control their display.
+Event records support a separate `coverImage`, an `images` gallery, SEO metadata,
+and multiple JSON-LD objects in `seo.structuredData`. Public event pages load
+published events by slug; content changes are handled by the separate admin
+server through the shared database.
+Design Ideas use the same SEO fields, a lead image and a gallery of images with
+alternative text. Public pages load published records by slug; unpublished
+records are managed by the separate admin server.
+
+### Page banners
+
+Inner-page banners are managed through `/api/v1/page-banners`. Each banner uses the full page path, such as `/about-us` or `/products/design-master`; paths are case-insensitive and do not include query parameters. Set `desktop` to an HTTPS image URL or a local `/images/` path. Optional `tablet` and `mobile` images fall back to the larger image when omitted. Existing page artwork remains the default when no record exists or the API is unavailable. Pages without an existing banner display the configured image above their content.
+
+The public `GET /api/v1/page-banners/lookup?path=%2Fabout-us` endpoint serves banner data to the website. Banner records and images are managed by the separate admin server against the shared database. The `/api-docs` page describes the public lookup endpoint.
+
+For example, `POST /api/v1/page-banners` accepts:
+
+```json
+{
+  "path": "/about-us",
+  "desktop": "https://example.com/about-desktop.webp",
+  "tablet": "https://example.com/about-tablet.webp",
+  "mobile": "https://example.com/about-mobile.webp",
+  "breadcrumbs": [
+    { "label": "Home", "href": "/" },
+    { "label": "About Us" }
+  ]
+}
+```
+
+Breadcrumbs are optional and appear in the supplied order. Use internal paths for links; the final item is displayed as the current page. An omitted or empty array retains the page's existing breadcrumbs. The same `breadcrumbs` field can be supplied when updating a banner.
+
+Production disables automatic MongoDB index creation by default. Before using page-banner data in an environment with `DB_AUTO_INDEX=false`, ensure the shared database has the unique page-path index by running the following in the backend environment:
+
+```sh
+NODE_ENV=production npm run db:index-page-banners
+```

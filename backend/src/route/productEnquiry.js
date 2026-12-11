@@ -1,38 +1,11 @@
 import { Router } from 'express';
 
-import {
-  createProductEnquiry,
-  deleteProductEnquiry,
-  getProductEnquiries,
-  getProductEnquiry,
-  updateProductEnquiry,
-} from '../controller/productEnquiry.controller.js';
-import { requireAdmin } from '../middleware/auth.js';
+import { createProductEnquiry } from '../controller/productEnquiry.controller.js';
 import { validate } from '../validator/index.js';
-import {
-  createProductEnquiryValidator,
-  listProductEnquiriesValidator,
-  productEnquiryIdValidator,
-  updateProductEnquiryValidator,
-} from '../validator/productEnquiry.validator.js';
+import { createProductEnquiryValidator } from '../validator/productEnquiry.validator.js';
 
 const router = Router();
 
-router
-  .route('/')
-  .get(requireAdmin, listProductEnquiriesValidator, validate, getProductEnquiries)
-  .post(createProductEnquiryValidator, validate, createProductEnquiry);
-
-router
-  .route('/:id')
-  .get(requireAdmin, productEnquiryIdValidator, validate, getProductEnquiry)
-  .patch(
-    requireAdmin,
-    productEnquiryIdValidator,
-    updateProductEnquiryValidator,
-    validate,
-    updateProductEnquiry,
-  )
-  .delete(requireAdmin, productEnquiryIdValidator, validate, deleteProductEnquiry);
+router.post('/', createProductEnquiryValidator, validate, createProductEnquiry);
 
 export default router;

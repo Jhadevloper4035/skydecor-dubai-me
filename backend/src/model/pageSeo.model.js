@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 
 import createSlug from '../utils/slug.js';
+import { optionalHttpUrl } from '../utils/schemaValidators.js';
 
 const pageSeoSchema = new mongoose.Schema(
   {
@@ -39,6 +40,7 @@ const pageSeoSchema = new mongoose.Schema(
     canonicalUrl: {
       type: String,
       trim: true,
+      validate: optionalHttpUrl,
     },
     ogTitle: {
       type: String,
@@ -53,6 +55,7 @@ const pageSeoSchema = new mongoose.Schema(
     ogImage: {
       type: String,
       trim: true,
+      validate: optionalHttpUrl,
     },
     twitterTitle: {
       type: String,
@@ -67,6 +70,7 @@ const pageSeoSchema = new mongoose.Schema(
     twitterImage: {
       type: String,
       trim: true,
+      validate: optionalHttpUrl,
     },
     robots: {
       type: String,

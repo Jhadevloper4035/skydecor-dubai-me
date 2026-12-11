@@ -1,20 +1,20 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
-import { images } from "@/data/singleProductSliders";
 import Image from "next/image";
 
 export default function Grid5({
   activeColor = "gray",
   setActiveColor = () => {},
-  firstItem,
+  images,
+  productName,
 }) {
   const finalItems = useMemo(
-    () =>
-      images.map((image, index) =>
-        index === 0 && firstItem ? { ...image, src: firstItem } : { ...image }
-      ),
-    [firstItem]
+    () => {
+      const productImages = Array.isArray(images) ? images.filter(Boolean) : [];
+      return productImages.length ? productImages : ["/images/placeholder.jpg"];
+    },
+    [images]
   );
 
   // itemsFinal2[0].src = products[0].imgSrc;
@@ -81,18 +81,18 @@ export default function Grid5({
   return (
     <div className="tf-quick-view-image">
       <div className="wrap-quick-view wrapper-scroll-quickview">
-        {finalItems.map((link, index) => (
+        {finalItems.map((src, index) => (
           <div
             className="quickView-item item-scroll-quickview"
-            data-scroll={link.dataScroll}
+            data-scroll="gray"
             key={index}
           >
             <Image
             loading="lazy"
             decoding="async"
               className="lazyload"
-              alt={""}
-              src={link.src}
+              alt={productName || "Product image"}
+              src={src}
               width={600}
               height={800}
             />

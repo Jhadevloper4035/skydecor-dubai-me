@@ -4,14 +4,17 @@ import Image from "next/image";
 import PhotoSwipeLightbox from "photoswipe/lightbox";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import {
-  certificateCategories,
-  certificates,
-  getCertificateCategoryLabel,
-} from "@/data/certificates";
+import { useLibrary } from "@/lib/useLibrary";
 
 export default function CertificatesPage() {
   const lightboxRef = useRef(null);
+  const { items: certificates, status } = useLibrary("certificates");
+  const certificateCategories = useMemo(() => [
+    { value: "all", label: "All" },
+    ...[...new Map(certificates.map((item) => [item.category, { value: item.category, label: item.categoryLabel, order: item.categoryOrder }])).values()].sort((a, b) => a.order - b.order),
+  ], [certificates]);
+  const getCertificateCategoryLabel = (category) =>
+    certificateCategories.find((item) => item.value === category)?.label || category;
   const [activeCategory, setActiveCategory] = useState("all");
   const visibleCertificates = useMemo(
     () =>
@@ -20,7 +23,7 @@ export default function CertificatesPage() {
         : certificates.filter(
             (certificate) => certificate.category === activeCategory,
           ),
-    [activeCategory],
+    [activeCategory, certificates],
   );
 
   useEffect(() => {
@@ -74,9 +77,13 @@ export default function CertificatesPage() {
             ))}
           </div>
 
+          {status === "loading" && <p role="status">Loading certificates...</p>}
+          {status === "failed" && <p role="alert">Unable to load certificates. Please try again later.</p>}
+          {status === "succeeded" && visibleCertificates.length === 0 && <p>No certificates found.</p>}
+
           <div className="sd-certificates-grid">
             {visibleCertificates.map((certificate) => (
-              <article className="sd-certificate-card" key={certificate.id}>
+              <article className="sd-certificate-card" key={certificate._id}>
                 <a
                   className="sd-certificate-card__image"
                   href={certificate.image}

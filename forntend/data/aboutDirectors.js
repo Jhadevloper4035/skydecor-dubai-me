@@ -12,6 +12,7 @@ export const aboutDirectors = [
     name: "Mr Utsav Garg",
     role: "Managing Director",
     image: "/images/director/mr-ustav-garg.jpg",
+    imageClass: "sd-about-director__portrait--color",
     alt: "Mr Utsav Garg portrait",
     paragraphs: [
       "Utsav Garg is the Managing Director of Skydecor Laminates, driving the brand's vision through innovation, quality, and customer-centric leadership. With a forward-thinking approach and a passion for excellence, he has played a pivotal role in establishing Skydecor as one of India's fastest-growing surface decor brands, known for its premium laminates and design-led solutions.",

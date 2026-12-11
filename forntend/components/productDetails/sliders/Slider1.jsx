@@ -1,22 +1,22 @@
 "use client";
-import { slides } from "@/data/singleProductSliders";
 import Drift from "drift-zoom";
 import PhotoSwipeLightbox from "photoswipe/lightbox";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Thumbs } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import Image from "next/image";
+const fallbackSlides = [{ src: "/images/placeholder.jpg" }];
 export default function Slider1({
   activeColor = "gray",
   setActiveColor = () => {},
   firstItem,
-  slideItems = slides,
+  slideItems = fallbackSlides,
   thumbSlidePerView = 6,
   thumbSlidePerViewOnMobile = 6,
 }) {
   const sliderRef = useRef(null);
   const items = useMemo(() => {
-    const sourceItems = slideItems?.length ? slideItems : slides;
+    const sourceItems = slideItems?.length ? slideItems : fallbackSlides;
     const normalizedItems = sourceItems
       .filter((slide) => slide?.src)
       .map((slide, index) => ({

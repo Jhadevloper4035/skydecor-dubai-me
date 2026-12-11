@@ -2,58 +2,12 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { loadScript } from "@/lib/loadScript";
 
 const legacyScripts = [
-  "/js/jquery-3.7.1.min.js",
-  "/js/bootstrap.min.js",
-  "/js/gsap.min.js",
-  "/js/ScrollTrigger.min.js",
-  "/js/SmoothScroll.js",
-  "/js/SplitText.min.js",
-  "/js/jquery.counterup.min.js",
-  "/js/jquery.magnific-popup.min.js",
-  "/js/jquery.slicknav.js",
-  "/js/jquery.waypoints.min.js",
-  "/js/swiper-bundle.min.js",
-  "/js/magiccursor.js",
-  "/js/parallaxie.js",
-  "/js/wow.min.js",
-  "/js/validator.min.js",
-  "/js/function.js",
+  "/assets/js/SmoothScroll.js",
+  "/assets/js/magiccursor.js",
 ];
-
-const loadScript = (src) =>
-  new Promise((resolve, reject) => {
-    const existingScript = document.querySelector(
-      `script[data-legacy-src="${src}"]`
-    );
-
-    if (existingScript?.dataset.loaded === "true") {
-      resolve();
-      return;
-    }
-
-    if (existingScript) {
-      existingScript.addEventListener("load", resolve, { once: true });
-      existingScript.addEventListener("error", reject, { once: true });
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = false;
-    script.dataset.legacySrc = src;
-    script.addEventListener(
-      "load",
-      () => {
-        script.dataset.loaded = "true";
-        resolve();
-      },
-      { once: true }
-    );
-    script.addEventListener("error", reject, { once: true });
-    document.body.appendChild(script);
-  });
 
 const hasVisibleBootstrapLayer = () =>
   Boolean(
@@ -79,6 +33,7 @@ export default function LegacyScripts() {
   const pathname = usePathname();
 
   useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let cancelled = false;
 
     const loadLegacyScripts = async () => {
@@ -95,10 +50,6 @@ export default function LegacyScripts() {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  useEffect(() => {
-    import("bootstrap/dist/js/bootstrap.esm");
   }, []);
 
   useEffect(() => {
@@ -137,7 +88,7 @@ export default function LegacyScripts() {
   }, []);
 
   useEffect(() => {
-    import("@/utlis/wow").then(({ default: WOW }) => {
+    import("@/public/assets/js/wow").then(({ default: WOW }) => {
       const wow = new WOW({ mobile: false, live: false });
       wow.init();
     });

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { httpUrl } from '../utils/schemaValidators.js';
 
 const qrCodeSchema = new mongoose.Schema(
   {
@@ -37,11 +38,13 @@ const qrCodeSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      validate: httpUrl,
     },
     linkInQrCode: {
       type: String,
       required: true,
       trim: true,
+      validate: httpUrl,
     },
     productPdfPath: {
       type: String,
@@ -52,6 +55,7 @@ const qrCodeSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      validate: httpUrl,
     },
 
     // Scan tracking
@@ -59,6 +63,7 @@ const qrCodeSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: 0,
+      validate: Number.isInteger,
     },
     lastScannedAt: {
       type: Date,

@@ -1,13 +1,10 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
   buildLocalProductFilterOptions,
-  filterProductsLocally,
-  findFallbackProduct,
   getProductFiltersFromApi,
   getProductFromApi,
   getProductsFromApi,
   localProducts,
-  normalizeProduct,
 } from "@/lib/productsApi";
 
 const normalizeParams = (params = {}) =>
@@ -41,10 +38,11 @@ export const fetchProducts = createAsyncThunk(
   async (params = {}) => {
     const normalizedParams = normalizeParams(params);
     const apiProducts = await getProductsFromApi(normalizedParams);
+    if (!apiProducts) throw new Error("Unable to load products.");
 
     return {
       key: buildProductQueryKey(normalizedParams),
-      products: apiProducts || filterProductsLocally(localProducts, normalizedParams),
+      products: apiProducts,
     };
   },
   {
@@ -106,9 +104,9 @@ export const fetchNavigationFilters = createAsyncThunk(
 export const fetchProductById = createAsyncThunk(
   "products/fetchProductById",
   async (slugOrId) => {
-    const product = (await getProductFromApi(slugOrId)) || findFallbackProduct(slugOrId);
-
-    return normalizeProduct(product);
+    const product = await getProductFromApi(slugOrId);
+    if (!product) throw new Error("Product not found or unavailable.");
+    return product;
   }
 );
 
@@ -202,6 +200,7 @@ const productsSlice = createSlice({
       .addCase(fetchProductById.pending, (state) => {
         state.selectedProductStatus = "loading";
         state.selectedProductError = null;
+        state.selectedProduct = null;
       })
       .addCase(fetchProductById.fulfilled, (state, action) => {
         state.selectedProductStatus = "succeeded";
@@ -219,6 +218,7 @@ export const selectProductsStatus = (state) => state.products.itemsStatus;
 export const selectProductFilterOptions = (state) => state.products.filterOptions;
 export const selectNavigationFilterOptions = (state) => state.products.navigationOptions;
 export const selectSelectedProduct = (state) => state.products.selectedProduct;
+export const selectSelectedProductStatus = (state) => state.products.selectedProductStatus;
 export const selectCompareItems = (state) => state.products.compareItems;
 
 export const {

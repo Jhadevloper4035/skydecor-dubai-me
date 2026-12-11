@@ -5,7 +5,6 @@ import { useEffect } from "react";
 import Breadcumb from "@/components/productDetails/Breadcumb";
 import Details1 from "@/components/productDetails/details/Details1";
 import RelatedProducts from "@/components/productDetails/RelatedProducts";
-import { findFallbackProduct, normalizeProduct } from "@/lib/productsApi";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   fetchProductById,
@@ -13,6 +12,7 @@ import {
   selectProductItems,
   selectProductsStatus,
   selectSelectedProduct,
+  selectSelectedProductStatus,
 } from "@/store/productsSlice";
 
 const isMatchingProduct = (product, id) => {
@@ -29,10 +29,10 @@ const isMatchingProduct = (product, id) => {
 export default function ProductDetailStoreView({ id }) {
   const dispatch = useAppDispatch();
   const selectedProduct = useAppSelector(selectSelectedProduct);
+  const selectedProductStatus = useAppSelector(selectSelectedProductStatus);
   const products = useAppSelector(selectProductItems);
   const productsStatus = useAppSelector(selectProductsStatus);
-  const fallbackProduct = normalizeProduct(findFallbackProduct(id));
-  const product = isMatchingProduct(selectedProduct, id) ? selectedProduct : fallbackProduct;
+  const product = isMatchingProduct(selectedProduct, id) ? selectedProduct : null;
 
   useEffect(() => {
     dispatch(fetchProductById(id));
@@ -41,6 +41,10 @@ export default function ProductDetailStoreView({ id }) {
   useEffect(() => {
     dispatch(fetchProducts({ limit: 1000, isActive: true }));
   }, [dispatch]);
+
+  if (!product) {
+    return <div className="container flat-spacing" role="status">{selectedProductStatus === "failed" ? "Product not found or unavailable." : "Loading product..."}</div>;
+  }
 
   return (
     <>

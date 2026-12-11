@@ -1,3 +1,4 @@
+import { BannerArtwork, PageBreadcrumbs } from "@/components/banners/PageBanners";
 import CertificatesPage from "@/components/certificates/CertificatesPage";
 import Link from "next/link";
 
@@ -11,23 +12,13 @@ export default function CertificatesRoute() {
   return (
     <>
       <div className="page-title product-listing-banner">
-        <picture className="product-listing-banner__artwork">
-          <source
-            media="(min-width: 1200px)"
-            srcSet="/images/banners/product-desktop.jpeg"
-          />
-          <source
-            media="(min-width: 768px)"
-            srcSet="/images/banners/product-tablet.jpeg"
-          />
-          <img src="/images/banners/product-mobile.jpeg" alt="" />
-        </picture>
+        <BannerArtwork desktop="/images/banners/product-desktop.jpeg" tablet="/images/banners/product-tablet.jpeg" mobile="/images/banners/product-mobile.jpeg" />
         <div className="product-listing-banner__content">
           <div className="container-full">
             <div className="row">
               <div className="col-12">
                 <h1 className="heading text-start">Certificates</h1>
-                <ul className="breadcrumbs d-flex align-items-center justify-content-start">
+                <PageBreadcrumbs className="breadcrumbs d-flex align-items-center justify-content-start">
                   <li>
                     <Link className="link" href="/">
                       Home
@@ -37,7 +28,7 @@ export default function CertificatesRoute() {
                     <i className="icon-arrRight" />
                   </li>
                   <li>Certificates</li>
-                </ul>
+                </PageBreadcrumbs>
               </div>
             </div>
           </div>

@@ -1,5 +1,4 @@
 "use client";
-import { allProducts } from "@/data/products";
 import {
   addCompareItem,
   clearCompareItems,
@@ -19,7 +18,7 @@ export const useContextElement = () => {
 export default function Context({ children }) {
   const dispatch = useAppDispatch();
   const compareItem = useAppSelector(selectCompareItems);
-  const [quickViewItem, setQuickViewItem] = useState(allProducts[0]);
+  const [quickViewItem, setQuickViewItem] = useState({});
 
   const isSameId = (left, right) => String(left) === String(right);
 

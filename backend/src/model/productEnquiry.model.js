@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { validEmail } from '../utils/schemaValidators.js';
 
 const productEnquirySchema = new mongoose.Schema(
   {
@@ -28,6 +29,7 @@ const productEnquirySchema = new mongoose.Schema(
       required: true,
       trim: true,
       lowercase: true,
+      validate: { validator: validEmail, message: 'Invalid email address.' },
     },
     phone: {
       type: String,
@@ -41,6 +43,8 @@ const productEnquirySchema = new mongoose.Schema(
     quantity: {
       type: Number,
       min: 1,
+      max: 100000,
+      validate: Number.isInteger,
       default: 1,
     },
     message: {

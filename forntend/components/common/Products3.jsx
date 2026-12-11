@@ -40,14 +40,16 @@ const getProductCollection = (product = {}) => {
 
 export default function Products3({ parentClass = "flat-spacing-3", buttonClass = "btn-line" }) {
   const [products, setProducts] = useState(localProducts);
+  const [status, setStatus] = useState("loading");
   const [activeTabKey, setActiveTabKey] = useState("");
 
   useEffect(() => {
     let isMounted = true;
 
     getProductsFromApi({ limit: 1000, isActive: true }).then((apiProducts) => {
-      if (isMounted && apiProducts?.length) {
-        setProducts(apiProducts);
+      if (isMounted) {
+        setProducts(apiProducts || []);
+        setStatus(apiProducts ? "succeeded" : "failed");
       }
     });
 
@@ -109,6 +111,9 @@ export default function Products3({ parentClass = "flat-spacing-3", buttonClass 
           </div>
         </div>
         <div className="flat-animate-tab wow fadeInUp" data-wow-delay="0.4s">
+          {status === "loading" && <p role="status">Loading products...</p>}
+          {status === "failed" && <p role="alert">Unable to load products. Please try again later.</p>}
+          {status === "succeeded" && products.length === 0 && <p>No products found.</p>}
           <ul className="tab-product justify-content-sm-center" role="tablist">
             {tabs.map((tab) => (
               <li key={tab.key} className="nav-tab-item">

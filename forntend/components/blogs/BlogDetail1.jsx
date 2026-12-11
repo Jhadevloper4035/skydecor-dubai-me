@@ -7,7 +7,6 @@ import {
   selectSelectedBlog,
   setSelectedBlog,
 } from "@/store/contentSlice";
-import { allBlogs } from "@/data/blogs";
 
 export default function BlogDetail1({ blog: initialBlog }) {
   const dispatch = useAppDispatch();
@@ -17,11 +16,8 @@ export default function BlogDetail1({ blog: initialBlog }) {
   const categories = blog.categories?.length ? blog.categories : ["skydecor"];
   const tags = blog.tags?.length ? blog.tags : categories;
   const paragraphs = blog.content?.length ? blog.content : [blog.description];
-  const fallbackBlog = allBlogs.find((item) => item.slug === blog.slug);
-  const sections = blog.sections?.length
-    ? blog.sections
-    : fallbackBlog?.sections || [];
-  const faqs = blog.faqs?.length ? blog.faqs : fallbackBlog?.faqs || [];
+  const sections = blog.sections || [];
+  const faqs = blog.faqs || [];
 
   useEffect(() => {
     if (initialBlog) dispatch(setSelectedBlog(initialBlog));

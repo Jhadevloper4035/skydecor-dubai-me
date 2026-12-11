@@ -88,12 +88,10 @@ jobPostingSchema.index({ slug: 1, status: 1 });
 jobPostingSchema.index({ status: 1, publishedAt: -1 });
 jobPostingSchema.index({ department: 1, status: 1 });
 
-jobPostingSchema.pre('save', function (next) {
+jobPostingSchema.pre('save', function setPublishedAt() {
   if (this.status === 'open' && !this.publishedAt) {
     this.publishedAt = new Date();
   }
-
-  next();
 });
 
 jobPostingSchema.statics.findPublic = function (filter = {}) {

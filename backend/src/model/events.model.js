@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
 
 import createSlug from '../utils/slug.js';
+import { imageUrl } from '../utils/pageBanner.js';
+import { seoSchema } from './seoFields.js';
+import { optionalHttpUrl } from '../utils/schemaValidators.js';
 
 const eventSchema = new mongoose.Schema(
   {
@@ -61,15 +64,23 @@ const eventSchema = new mongoose.Schema(
         trim: true,
       },
     },
+    coverImage: {
+      type: String,
+      trim: true,
+      default: '',
+      validate: (value) => value === '' || imageUrl(value),
+    },
     images: [
       {
         type: String,
         trim: true,
+        validate: imageUrl,
       },
     ],
     registrationUrl: {
       type: String,
       trim: true,
+      validate: optionalHttpUrl,
     },
     metaTitle: {
       type: String,
@@ -81,6 +92,7 @@ const eventSchema = new mongoose.Schema(
       trim: true,
       maxlength: 170,
     },
+    seo: { type: seoSchema, default: () => ({}) },
     status: {
       type: String,
       enum: ['draft', 'upcoming', 'ongoing', 'completed', 'cancelled'],
@@ -101,6 +113,12 @@ const eventSchema = new mongoose.Schema(
     },
   },
 );
+
+eventSchema.pre('validate', function validateDateOrder() {
+  if (this.startDate && this.endDate && this.endDate < this.startDate) {
+    this.invalidate('endDate', 'End date must not be before start date.');
+  }
+});
 
 eventSchema.index({ slug: 1, status: 1 });
 eventSchema.index({ status: 1, startDate: 1 });

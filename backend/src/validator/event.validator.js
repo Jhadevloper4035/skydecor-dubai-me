@@ -1,8 +1,19 @@
 import { body, param, query } from 'express-validator';
+import { imageUrl } from '../utils/pageBanner.js';
+import { seoValidators } from './seo.validator.js';
+import { optionalHttpUrl } from '../utils/schemaValidators.js';
 
 const objectIdParam = () => param('id').isMongoId().withMessage('must be a valid MongoDB ObjectId');
 const slugParam = () => param('slug').trim().notEmpty().withMessage('is required');
 const eventStatus = ['draft', 'upcoming', 'ongoing', 'completed', 'cancelled'];
+const imageValidators = [
+  body('coverImage')
+    .optional()
+    .custom((value) => value === '' || imageUrl(value))
+    .withMessage('must be an HTTPS image URL or /images/ path'),
+  body('images').optional().isArray().withMessage('must be an array'),
+  body('images.*').custom(imageUrl).withMessage('must be an HTTPS image URL or /images/ path'),
+];
 
 const locationValidators = [
   body('location').optional().isObject().withMessage('must be an object'),
@@ -36,9 +47,12 @@ export const createEventValidator = [
   body('endDate').optional().isISO8601().withMessage('must be a valid ISO 8601 date'),
   dateOrderValidator,
   ...locationValidators,
-  body('images').optional().isArray().withMessage('must be an array'),
-  body('images.*').optional().trim().isURL().withMessage('must be a URL'),
-  body('registrationUrl').optional().trim().isURL().withMessage('must be a URL'),
+  ...imageValidators,
+  ...seoValidators,
+  body('registrationUrl')
+    .optional()
+    .custom(optionalHttpUrl)
+    .withMessage('must be an HTTP or HTTPS URL'),
   body('metaTitle').optional().trim().isLength({ max: 70 }).withMessage('must be at most 70 chars'),
   body('metaDescription')
     .optional()
@@ -64,9 +78,12 @@ export const updateEventValidator = [
   body('endDate').optional().isISO8601().withMessage('must be a valid ISO 8601 date'),
   dateOrderValidator,
   ...locationValidators,
-  body('images').optional().isArray().withMessage('must be an array'),
-  body('images.*').optional().trim().isURL().withMessage('must be a URL'),
-  body('registrationUrl').optional().trim().isURL().withMessage('must be a URL'),
+  ...imageValidators,
+  ...seoValidators,
+  body('registrationUrl')
+    .optional()
+    .custom(optionalHttpUrl)
+    .withMessage('must be an HTTP or HTTPS URL'),
   body('metaTitle').optional().trim().isLength({ max: 70 }).withMessage('must be at most 70 chars'),
   body('metaDescription')
     .optional()

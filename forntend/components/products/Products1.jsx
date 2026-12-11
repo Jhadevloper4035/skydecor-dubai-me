@@ -392,6 +392,9 @@ export default function Products1({
             className="wrapper-control-shop product-results-anchor"
           >
             <FilterMeta productLength={sorted.length} allProps={allProps} />
+            {(productsStatus === "idle" || productsStatus === "loading") && <p role="status">Loading products...</p>}
+            {productsStatus === "failed" && <p role="alert">Unable to load products. Please try again later.</p>}
+            {productsStatus === "succeeded" && sorted.length === 0 && <p>No products found.</p>}
 
             {activeLayout == 1 ? (
               <div className="tf-list-layout wrapper-shop" id="listLayout">

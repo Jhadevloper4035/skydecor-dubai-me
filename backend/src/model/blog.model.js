@@ -1,6 +1,16 @@
 import mongoose from 'mongoose';
 
 import createSlug from '../utils/slug.js';
+import { seoSchema } from './seoFields.js';
+import { optionalHttpUrl } from '../utils/schemaValidators.js';
+
+const faqSchema = new mongoose.Schema(
+  {
+    question: { type: String, required: true, trim: true },
+    answer: { type: String, required: true, trim: true },
+  },
+  { _id: false },
+);
 
 const blogSchema = new mongoose.Schema(
   {
@@ -30,6 +40,7 @@ const blogSchema = new mongoose.Schema(
     coverImage: {
       type: String,
       trim: true,
+      validate: optionalHttpUrl,
     },
     authorName: {
       type: String,
@@ -60,6 +71,20 @@ const blogSchema = new mongoose.Schema(
       trim: true,
       maxlength: 170,
     },
+    seo: { type: seoSchema, default: () => ({}) },
+    faqs: { type: [faqSchema], default: [] },
+    sections: {
+      type: [
+        new mongoose.Schema(
+          {
+            heading: { type: String, required: true, trim: true },
+            paragraphs: [{ type: String, required: true, trim: true }],
+          },
+          { _id: false },
+        ),
+      ],
+      default: [],
+    },
     status: {
       type: String,
       enum: ['draft', 'published', 'archived'],
@@ -83,12 +108,10 @@ blogSchema.index({ slug: 1, status: 1 });
 blogSchema.index({ status: 1, publishedAt: -1 });
 blogSchema.index({ categories: 1, status: 1 });
 
-blogSchema.pre('save', function (next) {
+blogSchema.pre('save', function setPublishedAt() {
   if (this.status === 'published' && !this.publishedAt) {
     this.publishedAt = new Date();
   }
-
-  next();
 });
 
 blogSchema.statics.findPublished = function (filter = {}) {

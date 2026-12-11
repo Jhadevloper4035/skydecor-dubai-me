@@ -13,16 +13,16 @@ const companyStory = [
 
 const commitments = [
   {
-    title: "Vision",
-    text: "At skydecor HPL, our vision is to be recognized as a premier brand that elevates the beauty of homes. We strive to infuse global expertise and distinctive design aesthetics into every space we transform.",
+    title: "Our Mission",
+    text: "To transform spaces through innovative, high-quality surface solutions that bring together design, functionality and durability. We strive to make global design possibilities accessible while creating lasting value for our customers and partners.",
   },
   {
-    title: "Mission",
-    text: "We aim to achieve global excellence in our industry by seamlessly blending Western work practices with Indian ethical values. Our mission is to bring world-class expertise and unique design sensibilities to every environment we enhance.",
+    title: "Our Vision",
+    text: "To become a globally recognised leader in decorative surface solutions, setting new benchmarks in design, innovation, quality and responsible manufacturing while inspiring people to own their spaces.",
   },
   {
     title: "Core Values",
-    text: "skydecor is committed to integrating eco-friendly materials and sustainable practices, fostering a greener and more sustainable future. Our objective is to deliver products that are both aesthetically captivating and environmentally conscious, ensuring safety and responsibility in every creation.",
+    text: "At Skydecor, we believe in innovation, quality and responsibility. We continuously push boundaries through design and technology, maintain the highest standards in our products and processes, and embrace sustainable manufacturing practices. Guided by trust, transparency and customer commitment, we strive to create lasting value and inspire better spaces.",
   },
 ];
 
@@ -70,37 +70,37 @@ const aboutBenefits = [
     icon: "fa-link",
     title: "Design & Material Expertise",
     description:
-      "We create decorative, acrylic, and PVC HPL with a focus on design, precision, and dependable quality.",
+      "A diverse range of decorative surfaces crafted with a focus on design, precision and quality.",
   },
   {
     icon: "fa-gears",
     title: "Advanced Manufacturing",
     description:
-      "Modern machinery, skilled teams, and consistent quality control support an annual capacity of more than five million sheets.",
+      "Modern machinery, skilled teams and stringent quality checks ensure consistent product standards.",
   },
   {
     icon: "fa-globe",
     title: "Regional & Global Reach",
     description:
-      "Our Dubai warehouse supports customers across the Middle East and global markets.",
+      "Our Dubai warehouse strengthens our regional presence and supports customers across the Middle East and international markets.",
   },
   {
     icon: "fa-shield-halved",
     title: "Made for Everyday Use",
     description:
-      "Easy-care surfaces and durable finishes are designed to retain their character through regular use.",
+      "Durable, easy-to-maintain surfaces designed to meet everyday functional needs.",
   },
   {
     icon: "fa-house",
-    title: "Versatile Interior Applications",
+    title: "Versatile Applications",
     description:
-      "Our surface range works across furniture, wall panels, kitchens, and other interior applications.",
+      "Our surface solutions bring style and functionality to furniture, kitchens, wall panels and more.",
   },
   {
     icon: "fa-leaf",
     title: "Sustainability in Focus",
     description:
-      "We are committed to integrating eco-friendly materials and sustainable practices into our work.",
+      "We are committed to responsible manufacturing and practices that support healthier indoor environments.",
   },
 ];
 
@@ -138,11 +138,11 @@ export default function About() {
               />
             </div>
 
-            <div className="banner-text style-2 bg-brown-2 mb-0 sd-about-story__content">
+            <div className="banner-text style-2 mb-0 sd-about-story__content">
               <div className="box-title">
                 <p className="text-btn-uppercase">skydecor HPL</p>
                 <h2 className="banner-heading">
-                  HPL made for better spaces
+                 About Skydecor
                 </h2>
               </div>
 
@@ -161,8 +161,7 @@ export default function About() {
       <section className="sd-about-commitments">
         <div className="container wow fadeInUp" data-wow-delay="0.1s">
           <div className="sd-about-section-head sd-about-section-head--light sd-about-section-head--centered">
-            <p className="sd-about-eyebrow">Our core commitments</p>
-            <h2>What guides us</h2>
+            <h2>Our Purpose &amp; Principles</h2>
             <span
               aria-hidden="true"
               className="sd-about-section-head__divider"
@@ -185,14 +184,15 @@ export default function About() {
           <div className="sd-about-manufacturing__intro sd-about-section-head--centered">
             <div>
               <p className="sd-about-eyebrow">Manufacturing</p>
-              <h2>Precision at every stage</h2>
+              <h2>Precision at Every Stage</h2>
               <span
                 aria-hidden="true"
                 className="sd-about-section-head__divider"
               />
               <p className="sd-about-manufacturing__description">
-                Modern machinery, skilled teams, and consistent quality control
-                support an annual capacity of more than five million sheets.
+                Advanced manufacturing facilities, skilled professionals and
+                stringent quality checks ensure precision, consistency and
+                dependable product quality at every stage of production.
               </p>
             </div>
           </div>

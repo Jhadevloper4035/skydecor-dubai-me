@@ -1,5 +1,3 @@
-import { allBlogs } from "@/data/blogs";
-import { events as localEventData } from "@/data/events";
 
 const SERVER_API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -128,40 +126,24 @@ export const normalizeBlog = (blog = {}) => {
 
 export const normalizeBlogs = (blogs = []) => blogs.map(normalizeBlog);
 
-export const localEvents = normalizeEvents(localEventData);
-export const localBlogs = normalizeBlogs(allBlogs);
 
 const getBlogsFromPayload = (payload = {}) => payload.data?.blogs || [];
 const getEventsFromPayload = (payload = {}) => payload.data?.events || [];
 
 export const getBlogsFromApi = async (params = {}) => {
-  try {
-    const response = await fetch(buildUrl("/blogs", { limit: 100, ...params }), {
-      cache: "no-store",
-    });
-
-    if (!response.ok) return null;
-
-    const payload = await response.json();
-    return normalizeBlogs(getBlogsFromPayload(payload));
-  } catch {
-    return null;
-  }
+  const response = await fetch(buildUrl("/blogs", { limit: 100, ...params }), {
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("Unable to load blogs");
+  const payload = await response.json();
+  return normalizeBlogs(getBlogsFromPayload(payload));
 };
 
 export const getEventsFromApi = async (params = {}) => {
-  try {
-    const response = await fetch(buildUrl("/events", { limit: 100, ...params }), {
-      cache: "no-store",
-    });
-
-    if (!response.ok) return null;
-
-    const payload = await response.json();
-    return normalizeEvents(getEventsFromPayload(payload));
-  } catch {
-    return null;
-  }
+  const response = await fetch(buildUrl("/events", { limit: 100, ...params }), { cache: "no-store" });
+  if (!response.ok) throw new Error("Unable to load events");
+  const payload = await response.json();
+  return normalizeEvents(getEventsFromPayload(payload));
 };
 
 const looksLikeObjectId = (value) => /^[a-f\d]{24}$/i.test(String(value || ""));
@@ -203,32 +185,8 @@ export const getEventFromApi = async (slugOrId) => {
     if (!response.ok) return null;
 
     const payload = await response.json();
-    return normalizeEvent(payload.data?.event);
+    return payload.data?.event ? normalizeEvent(payload.data.event) : null;
   } catch {
     return null;
   }
-};
-
-export const findFallbackBlog = (slugOrId) => {
-  const lookupValue = String(slugOrId || "").toLowerCase();
-
-  return (
-    localBlogs.find(
-      (blog) =>
-        String(blog.id).toLowerCase() === lookupValue ||
-        String(blog.slug).toLowerCase() === lookupValue
-    ) || null
-  );
-};
-
-export const findFallbackEvent = (slugOrId) => {
-  const lookupValue = String(slugOrId || "").toLowerCase();
-
-  return (
-    localEvents.find(
-      (event) =>
-        String(event.id).toLowerCase() === lookupValue ||
-        String(event.slug).toLowerCase() === lookupValue
-    ) || null
-  );
 };

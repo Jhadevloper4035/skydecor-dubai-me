@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { fetchEvents, selectEvents } from "@/store/contentSlice";
+import { fetchEvents, selectEvents, selectEventsStatus } from "@/store/contentSlice";
 
 export default function EventsList() {
   const dispatch = useAppDispatch();
   const events = useAppSelector(selectEvents);
+  const status = useAppSelector(selectEventsStatus);
 
   useEffect(() => {
     dispatch(fetchEvents());
@@ -26,6 +27,9 @@ export default function EventsList() {
           </p>
         </div>
 
+        {(status === "idle" || status === "loading") && <p role="status">Loading events...</p>}
+        {status === "failed" && <p role="alert">Unable to load events. Please try again later.</p>}
+        {status === "succeeded" && events.length === 0 && <p>No events found.</p>}
         <div className="sd-events-grid">
           {events.map((event) => (
             <article className="sd-event-card" key={event.slug}>

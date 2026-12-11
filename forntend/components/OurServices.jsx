@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { designIdeas } from "@/data/designIdeas";
+import { getDesignIdeas } from "@/lib/designIdeasApi";
 
 const titleLines = (title) => title.replace(" Design", "").split(" ");
 
-export default function OurServices() {
+export default async function OurServices() {
+  const designIdeas = await getDesignIdeas();
   return (
     <section id="design-ideas" className="our-services-elite service-grid-section">
       <div className="container">

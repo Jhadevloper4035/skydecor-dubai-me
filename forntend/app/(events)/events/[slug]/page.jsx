@@ -1,21 +1,13 @@
+import { BannerBackground, PageBreadcrumbs } from "@/components/banners/PageBanners";
 import EventDetail from "@/components/events/EventDetail";
-import {
-  findFallbackEvent,
-  getEventFromApi,
-  localEvents,
-} from "@/lib/contentApi";
+import { getEventFromApi } from "@/lib/contentApi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-
-export function generateStaticParams() {
-  return localEvents.map((event) => ({ slug: event.slug }));
-}
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;
   const event =
-    (await getEventFromApi(resolvedParams?.slug)) ||
-    findFallbackEvent(resolvedParams?.slug);
+    await getEventFromApi(resolvedParams?.slug);
 
   if (!event) {
     return {
@@ -24,30 +16,42 @@ export async function generateMetadata({ params }) {
   }
 
   return {
-    title: `${event.title} | skydecor Dubai Events`,
-    description: event.excerpt,
+    title: event.metaTitle || `${event.title} | skydecor Dubai Events`,
+    description: event.metaDescription || event.excerpt,
+    keywords: event.seo?.metaKeywords,
+    alternates: event.seo?.canonicalUrl ? { canonical: event.seo.canonicalUrl } : undefined,
+    robots: event.seo?.robots,
+    openGraph: {
+      title: event.seo?.ogTitle || event.metaTitle || event.title,
+      description: event.seo?.ogDescription || event.metaDescription || event.excerpt,
+      ...(event.seo?.ogImage ? { images: [event.seo.ogImage] } : {}),
+    },
+    twitter: {
+      title: event.seo?.twitterTitle || event.metaTitle || event.title,
+      description: event.seo?.twitterDescription || event.metaDescription || event.excerpt,
+      ...(event.seo?.twitterImage ? { images: [event.seo.twitterImage] } : {}),
+    },
   };
 }
 
 export default async function EventDetailPage({ params }) {
   const resolvedParams = await params;
   const event =
-    (await getEventFromApi(resolvedParams?.slug)) ||
-    findFallbackEvent(resolvedParams?.slug);
+    await getEventFromApi(resolvedParams?.slug);
 
   if (!event) notFound();
 
   return (
     <>
-      <div
-        className="page-title"
-        style={{ backgroundImage: "url(/images/section/page-title.jpg)" }}
-      >
+      {event.seo?.structuredData?.map((schema, index) => (
+        <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
+      ))}
+      <BannerBackground>
         <div className="container-full">
           <div className="row">
             <div className="col-12">
               <h3 className="heading text-center">{event.title}</h3>
-              <ul className="breadcrumbs d-flex align-items-center justify-content-center">
+              <PageBreadcrumbs className="breadcrumbs d-flex align-items-center justify-content-center">
                 <li>
                   <Link className="link" href="/">
                     Home
@@ -65,11 +69,11 @@ export default async function EventDetailPage({ params }) {
                   <i className="icon-arrRight" />
                 </li>
                 <li>{event.title}</li>
-              </ul>
+              </PageBreadcrumbs>
             </div>
           </div>
         </div>
-      </div>
+      </BannerBackground>
       <EventDetail event={event} />
     </>
   );

@@ -1,3 +1,4 @@
+import { BannerBackground, PageBreadcrumbs } from "@/components/banners/PageBanners";
 import ProductCompare from "@/components/otherPages/ProductCompare";
 import Link from "next/link";
 import React from "react";
@@ -5,13 +6,10 @@ import React from "react";
 export default function CompareProductsPage() {
   return (
     <>
-      <div
-        className="page-title"
-        style={{ backgroundImage: "url(/images/section/page-title.jpg)" }}
-      >
+      <BannerBackground>
         <div className="container">
           <h3 className="heading text-center">Compare Products</h3>
-          <ul className="breadcrumbs d-flex align-items-center justify-content-center">
+          <PageBreadcrumbs className="breadcrumbs d-flex align-items-center justify-content-center">
             <li>
               <Link className="link" href={`/`}>
                 Home
@@ -29,9 +27,9 @@ export default function CompareProductsPage() {
               <i className="icon-arrRight" />
             </li>
             <li>Compare</li>
-          </ul>
+          </PageBreadcrumbs>
         </div>
-      </div>
+      </BannerBackground>
       <ProductCompare />
 
     </>

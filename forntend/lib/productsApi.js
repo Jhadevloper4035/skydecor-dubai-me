@@ -1,7 +1,3 @@
-import { allProducts } from "@/data/products";
-
-const productCatalog = allProducts;
-
 const SERVER_API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
@@ -167,7 +163,7 @@ export const normalizeProduct = (product = {}) => {
 
 export const normalizeProducts = (products = []) => products.map(normalizeProduct);
 
-export const localProducts = normalizeProducts(productCatalog);
+export const localProducts = [];
 
 export const buildLocalProductFilterOptions = (products = localProducts, selected = {}) => {
   const productType = selected.productType || "";
@@ -337,7 +333,7 @@ export const getProductFromApi = async (slugOrId) => {
     if (!response.ok) return null;
 
     const payload = await response.json();
-    return normalizeProduct(payload.data?.product);
+    return payload.data?.product ? normalizeProduct(payload.data.product) : null;
   } catch {
     return null;
   }
@@ -399,15 +395,3 @@ export const submitGeneralInquiry = async (payload) => {
 
   return data.data?.enquiry;
 };
-
-export const findFallbackProduct = (slugOrId) =>
-  [...localProducts, ...allProducts.map(normalizeProduct)].find(
-    (product) => {
-      const lookupValue = String(slugOrId).toLowerCase();
-      return (
-      String(product.id) === String(slugOrId) ||
-      product.productCodeSlug === lookupValue ||
-      String(product.productCode || "").toLowerCase() === lookupValue
-      );
-    },
-  ) || localProducts[0] || normalizeProduct(allProducts[0]);

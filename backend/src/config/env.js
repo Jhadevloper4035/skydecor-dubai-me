@@ -80,18 +80,6 @@ const configs = {
     UPLOAD_MAX_IMAGE_BYTES: parseByteSize(process.env.UPLOAD_MAX_IMAGE_BYTES, 5 * 1024 * 1024),
     UPLOAD_MAX_BATCH_FILES: parsePositiveInt(process.env.UPLOAD_MAX_BATCH_FILES, 10),
     UPLOAD_ALLOW_SVG: parseBoolean(process.env.UPLOAD_ALLOW_SVG, false),
-    JWT_SECRET: process.env.JWT_SECRET,
-    JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN ?? '1d',
-    BOOTSTRAP_SUPERADMIN_NAME: process.env.BOOTSTRAP_SUPERADMIN_NAME,
-    BOOTSTRAP_SUPERADMIN_EMAIL: process.env.BOOTSTRAP_SUPERADMIN_EMAIL,
-    BOOTSTRAP_SUPERADMIN_PASSWORD: process.env.BOOTSTRAP_SUPERADMIN_PASSWORD,
-    AWS_REGION: process.env.AWS_REGION,
-    AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
-    AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
-    S3_BUCKET: process.env.S3_BUCKET,
-    S3_PUBLIC_BASE_URL: process.env.S3_PUBLIC_BASE_URL,
-    S3_KEY_PREFIX: process.env.S3_KEY_PREFIX ?? 'uploads/images',
-    S3_PRESIGNED_EXPIRES_SECONDS: parsePositiveInt(process.env.S3_PRESIGNED_EXPIRES_SECONDS, 300),
   },
   production: {
     NODE_ENV: 'production',
@@ -115,18 +103,6 @@ const configs = {
     UPLOAD_MAX_IMAGE_BYTES: parseByteSize(process.env.UPLOAD_MAX_IMAGE_BYTES, 5 * 1024 * 1024),
     UPLOAD_MAX_BATCH_FILES: parsePositiveInt(process.env.UPLOAD_MAX_BATCH_FILES, 10),
     UPLOAD_ALLOW_SVG: parseBoolean(process.env.UPLOAD_ALLOW_SVG, false),
-    JWT_SECRET: process.env.JWT_SECRET,
-    JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN ?? '1d',
-    BOOTSTRAP_SUPERADMIN_NAME: process.env.BOOTSTRAP_SUPERADMIN_NAME,
-    BOOTSTRAP_SUPERADMIN_EMAIL: process.env.BOOTSTRAP_SUPERADMIN_EMAIL,
-    BOOTSTRAP_SUPERADMIN_PASSWORD: process.env.BOOTSTRAP_SUPERADMIN_PASSWORD,
-    AWS_REGION: process.env.AWS_REGION,
-    AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
-    AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
-    S3_BUCKET: process.env.S3_BUCKET,
-    S3_PUBLIC_BASE_URL: process.env.S3_PUBLIC_BASE_URL,
-    S3_KEY_PREFIX: process.env.S3_KEY_PREFIX ?? 'uploads/images',
-    S3_PRESIGNED_EXPIRES_SECONDS: parsePositiveInt(process.env.S3_PRESIGNED_EXPIRES_SECONDS, 300),
   },
   test: {
     NODE_ENV: 'test',
@@ -150,18 +126,6 @@ const configs = {
     UPLOAD_MAX_IMAGE_BYTES: parseByteSize(process.env.UPLOAD_MAX_IMAGE_BYTES, 5 * 1024 * 1024),
     UPLOAD_MAX_BATCH_FILES: parsePositiveInt(process.env.UPLOAD_MAX_BATCH_FILES, 10),
     UPLOAD_ALLOW_SVG: parseBoolean(process.env.UPLOAD_ALLOW_SVG, false),
-    JWT_SECRET: process.env.JWT_SECRET ?? 'test-jwt-secret',
-    JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN ?? '1h',
-    BOOTSTRAP_SUPERADMIN_NAME: process.env.BOOTSTRAP_SUPERADMIN_NAME,
-    BOOTSTRAP_SUPERADMIN_EMAIL: process.env.BOOTSTRAP_SUPERADMIN_EMAIL,
-    BOOTSTRAP_SUPERADMIN_PASSWORD: process.env.BOOTSTRAP_SUPERADMIN_PASSWORD,
-    AWS_REGION: process.env.AWS_REGION,
-    AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
-    AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
-    S3_BUCKET: process.env.S3_BUCKET,
-    S3_PUBLIC_BASE_URL: process.env.S3_PUBLIC_BASE_URL,
-    S3_KEY_PREFIX: process.env.S3_KEY_PREFIX ?? 'uploads/images',
-    S3_PRESIGNED_EXPIRES_SECONDS: parsePositiveInt(process.env.S3_PRESIGNED_EXPIRES_SECONDS, 300),
   },
 };
 
@@ -178,12 +142,6 @@ if (!env.MONGO_URI) {
 
 if (env.NODE_ENV === 'production' && env.ALLOWED_ORIGINS.length === 0) {
   throw new Error('ALLOWED_ORIGINS must contain at least one origin in production.');
-}
-
-if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) {
-  throw new Error(
-    'JWT_SECRET environment variable is required and must be at least 32 characters.',
-  );
 }
 
 export default env;

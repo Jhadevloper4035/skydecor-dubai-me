@@ -1,47 +1,8 @@
 import PageSeo from '../model/pageSeo.model.js';
-import { createImagePresignedUrl } from '../service/upload.service.js';
 import AppError from '../utils/appError.js';
 import catchAsync from '../utils/catchAsync.js';
-import { sendCreated, sendList, sendNoContent, sendSuccess } from '../utils/response.js';
+import { sendList, sendSuccess } from '../utils/response.js';
 import createSlug from '../utils/slug.js';
-
-const pageSeoFields = [
-  'pageName',
-  'pageSlug',
-  'metaTitle',
-  'metaDescription',
-  'metaKeywords',
-  'canonicalUrl',
-  'ogTitle',
-  'ogDescription',
-  'ogImage',
-  'twitterTitle',
-  'twitterDescription',
-  'twitterImage',
-  'robots',
-  'status',
-];
-
-const pickFields = (body, fields) =>
-  fields.reduce((payload, field) => {
-    if (body[field] !== undefined) payload[field] = body[field];
-    return payload;
-  }, {});
-
-export const createPageSeo = catchAsync(async (req, res) => {
-  const pageSeo = await PageSeo.create(pickFields(req.body, pageSeoFields));
-
-  sendCreated(res, { pageSeo });
-});
-
-export const createPageSeoImagePresignedUrl = catchAsync(async (req, res) => {
-  const presignedUrl = await createImagePresignedUrl({
-    ...req.body,
-    folder: req.body.folder ?? 'page-seo',
-  });
-
-  sendSuccess(res, { presignedUrl });
-});
 
 export const getPageSeos = catchAsync(async (req, res) => {
   const page = Number(req.query.page) || 1;
@@ -87,31 +48,4 @@ export const getPageSeoBySlug = catchAsync(async (req, res, next) => {
   }
 
   sendSuccess(res, { pageSeo });
-});
-
-export const updatePageSeo = catchAsync(async (req, res, next) => {
-  const pageSeo = await PageSeo.findByIdAndUpdate(
-    req.params.id,
-    pickFields(req.body, pageSeoFields),
-    {
-      new: true,
-      runValidators: true,
-    },
-  );
-
-  if (!pageSeo) {
-    return next(new AppError('Page SEO not found.', 404, 'PAGE_SEO_NOT_FOUND'));
-  }
-
-  sendSuccess(res, { pageSeo });
-});
-
-export const deletePageSeo = catchAsync(async (req, res, next) => {
-  const pageSeo = await PageSeo.findByIdAndDelete(req.params.id);
-
-  if (!pageSeo) {
-    return next(new AppError('Page SEO not found.', 404, 'PAGE_SEO_NOT_FOUND'));
-  }
-
-  sendNoContent(res);
 });

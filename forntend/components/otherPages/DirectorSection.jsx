@@ -21,6 +21,7 @@ export default function DirectorSection() {
                 <Image
                   src={director.image}
                   alt={director.alt}
+                  className={director.imageClass}
                   fill
                   sizes="(max-width: 767px) 100vw, 42vw"
                 />

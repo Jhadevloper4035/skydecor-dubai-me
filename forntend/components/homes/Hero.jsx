@@ -3,10 +3,11 @@ import { useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade, Pagination } from "swiper/modules";
 import Image from "next/image";
-import { slides } from "@/data/heroSlides";
 
-export default function Hero() {
+export default function Hero({ slides = [] }) {
   const swiperRef = useRef(null);
+
+  if (!slides.length) return null;
 
   return (
     <section className="tf-slideshow slider-default slider-effect-fade">
@@ -15,7 +16,7 @@ export default function Hero() {
         spaceBetween={0}
         centeredSlides={false}
         slidesPerView={1}
-        loop={true}
+        loop={slides.length > 1}
         modules={[EffectFade, Autoplay, Pagination]}
         autoplay={{ delay: 3000, disableOnInteraction: false }}
         dir="ltr"
@@ -25,7 +26,7 @@ export default function Hero() {
         }}
       >
         {slides.map((slide, index) => (
-          <SwiperSlide key={index}>
+          <SwiperSlide key={slide._id || index}>
             {({ isActive, isNext, isPrev }) => (
             <div
               className={`wrap-slider${
@@ -49,8 +50,8 @@ export default function Hero() {
                     src={slide.imgSrc}
                     fill
                     sizes="100vw"
-                    fetchPriority="high"
-                    loading="eager"
+                    fetchPriority={index === 0 ? "high" : undefined}
+                    loading={index === 0 ? "eager" : "lazy"}
                   />
                 </picture>
               ) : slide.mobileImgSrc ? (

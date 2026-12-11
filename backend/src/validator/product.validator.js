@@ -42,7 +42,7 @@ const optionalUrl = (field, label) =>
   body(field)
     .optional()
     .trim()
-    .isURL({ require_protocol: true })
+    .isURL({ protocols: ['http', 'https'], require_protocol: true, disallow_auth: true })
     .withMessage(`${label} must be a URL`);
 
 const requiredUrl = (field, label) =>
@@ -50,7 +50,7 @@ const requiredUrl = (field, label) =>
     .trim()
     .notEmpty()
     .withMessage(`${label} is required`)
-    .isURL({ require_protocol: true })
+    .isURL({ protocols: ['http', 'https'], require_protocol: true, disallow_auth: true })
     .withMessage(`${label} must be a URL`);
 
 const imageValidator = (optional = false) => {
@@ -62,7 +62,7 @@ const imageValidator = (optional = false) => {
       if (typeof value === 'string' && value.trim()) return [value.trim()];
       return [];
     })
-    .isArray({ min: optional ? 0 : 1 })
+    .isArray({ min: 1 })
     .withMessage('Image must be an array with at least one URL');
 };
 
@@ -70,7 +70,7 @@ const imageUrlValidator = () =>
   body('image.*')
     .optional()
     .trim()
-    .isURL({ require_protocol: true })
+    .isURL({ protocols: ['http', 'https'], require_protocol: true, disallow_auth: true })
     .withMessage('Image must be a URL');
 
 export const createProductValidator = [

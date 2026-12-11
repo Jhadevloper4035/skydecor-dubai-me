@@ -3,6 +3,7 @@ import Link from "next/link";
 import React from "react";
 
 import { createProductFilterHref } from "@/lib/productsApi";
+import { PageBreadcrumbs } from "@/components/banners/PageBanners";
 
 const formatLabel = (value = "") =>
   String(value)
@@ -41,7 +42,7 @@ export default function Breadcumb({ product = {} }) {
     <div className="tf-breadcrumb">
       <div className="container">
         <div className="tf-breadcrumb-wrap">
-          <div className="tf-breadcrumb-list">
+          <PageBreadcrumbs className="tf-breadcrumb-list" product>
             <Link href="/" className="text text-caption-1 text-decoration-none">
               Home
             </Link>
@@ -66,7 +67,7 @@ export default function Breadcumb({ product = {} }) {
             <span className="text text-caption-1 text-uppercase">
               {productCode}
             </span>
-          </div>
+          </PageBreadcrumbs>
         </div>
       </div>
     </div>

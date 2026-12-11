@@ -1,3 +1,4 @@
+import { BannerArtwork, PageBreadcrumbs } from "@/components/banners/PageBanners";
 import Link from "next/link";
 import { Fragment } from "react";
 import { createProductFilterHref } from "@/lib/productsApi";
@@ -53,23 +54,13 @@ export default function ProductListingPage({
   return (
     <>
       <div className="page-title product-listing-banner">
-        <picture className="product-listing-banner__artwork">
-          <source
-            media="(min-width: 1200px)"
-            srcSet={bannerImages.desktop}
-          />
-          <source
-            media="(min-width: 768px)"
-            srcSet={bannerImages.tablet}
-          />
-          <img src={bannerImages.mobile} alt="" />
-        </picture>
+        <BannerArtwork desktop={bannerImages.desktop} tablet={bannerImages.tablet} mobile={bannerImages.mobile} />
         <div className="product-listing-banner__content">
           <div className="container-full">
             <div className="row">
               <div className="col-12">
                 <h3 className="heading text-start">{title}</h3>
-                <ul className="breadcrumbs d-flex align-items-center justify-content-start">
+                <PageBreadcrumbs className="breadcrumbs d-flex align-items-center justify-content-start">
                   <li>
                     <Link className="link" href="/">
                       Home
@@ -93,7 +84,7 @@ export default function ProductListingPage({
                       </li>
                     </Fragment>
                   ))}
-                </ul>
+                </PageBreadcrumbs>
               </div>
             </div>
           </div>

@@ -42,30 +42,8 @@ const created = (description = 'Created successfully') => ({
   description,
 });
 
-const noContent = {
-  description: 'Deleted successfully',
-};
-
 const validationError = {
   description: 'Validation error',
-  content: {
-    'application/json': {
-      schema: errorResponse,
-    },
-  },
-};
-
-const unauthorized = {
-  description: 'Authentication failed or bearer token is missing',
-  content: {
-    'application/json': {
-      schema: errorResponse,
-    },
-  },
-};
-
-const forbidden = {
-  description: 'The authenticated admin does not have permission',
   content: {
     'application/json': {
       schema: errorResponse,
@@ -90,8 +68,6 @@ const gone = {
     },
   },
 };
-
-const bearerAuth = [{ bearerAuth: [] }];
 
 const jsonBody = (schemaRef, required = true) => ({
   required,
@@ -182,53 +158,24 @@ const itemResponse = (name, schemaName) => ({
   },
 });
 
-const presignedUrlResponse = {
-  type: 'object',
-  properties: {
-    status: success,
-    data: {
-      type: 'object',
-      properties: {
-        presignedUrl: { $ref: '#/components/schemas/PresignedUrl' },
-      },
-    },
-  },
-};
-
-const multiplePresignedUrlsResponse = {
-  type: 'object',
-  properties: {
-    status: success,
-    results: { type: 'integer', example: 2 },
-    data: {
-      type: 'object',
-      properties: {
-        presignedUrls: {
-          type: 'array',
-          items: { $ref: '#/components/schemas/PresignedUrl' },
-        },
-      },
-    },
-  },
-};
-
 const crudPath = ({
   tag,
   collectionName,
   itemName,
   schemaName,
   createSchema,
-  updateSchema,
   listParameters = pageLimitParams,
-  adminCreate = true,
-  adminList = false,
-  adminItem = false,
-}) => ({
-  collection: {
-    get: {
+  publicList = true,
+  publicCreate = false,
+  publicItem = false,
+}) => {
+  const collection = {};
+  const item = {};
+
+  if (publicList) {
+    collection.get = {
       tags: [tag],
       summary: `List ${collectionName}`,
-      security: adminList ? bearerAuth : undefined,
       parameters: listParameters,
       responses: {
         200: {
@@ -239,17 +186,19 @@ const crudPath = ({
             },
           },
         },
-        401: adminList ? unauthorized : undefined,
+        400: validationError,
       },
-    },
-    post: {
+    };
+  }
+
+  if (publicCreate) {
+    collection.post = {
       tags: [tag],
-      summary: `Create ${itemName}`,
-      security: adminCreate ? bearerAuth : undefined,
+      summary: `Submit ${itemName}`,
       requestBody: jsonBody(createSchema),
       responses: {
         201: {
-          ...created(`${itemName} created`),
+          ...created(`${itemName} submitted`),
           content: {
             'application/json': {
               schema: itemResponse(itemName, schemaName),
@@ -257,15 +206,14 @@ const crudPath = ({
           },
         },
         400: validationError,
-        401: adminCreate ? unauthorized : undefined,
       },
-    },
-  },
-  item: {
-    get: {
+    };
+  }
+
+  if (publicItem) {
+    item.get = {
       tags: [tag],
       summary: `Get ${itemName} by id`,
-      security: adminItem ? bearerAuth : undefined,
       parameters: [idParam],
       responses: {
         200: {
@@ -276,43 +224,13 @@ const crudPath = ({
             },
           },
         },
-        401: adminItem ? unauthorized : undefined,
         404: notFound,
       },
-    },
-    patch: {
-      tags: [tag],
-      summary: `Update ${itemName}`,
-      security: bearerAuth,
-      parameters: [idParam],
-      requestBody: jsonBody(updateSchema),
-      responses: {
-        200: {
-          ...ok(`${itemName} updated`),
-          content: {
-            'application/json': {
-              schema: itemResponse(itemName, schemaName),
-            },
-          },
-        },
-        400: validationError,
-        401: unauthorized,
-        404: notFound,
-      },
-    },
-    delete: {
-      tags: [tag],
-      summary: `Delete ${itemName}`,
-      security: bearerAuth,
-      parameters: [idParam],
-      responses: {
-        204: noContent,
-        401: unauthorized,
-        404: notFound,
-      },
-    },
-  },
-});
+    };
+  }
+
+  return { collection, item };
+};
 
 const withSlugLookup = (tag, itemName, schemaName) => ({
   get: {
@@ -333,55 +251,12 @@ const withSlugLookup = (tag, itemName, schemaName) => ({
   },
 });
 
-const imagePresignedPath = (tag, summary = 'Create image upload presigned URL') => ({
-  post: {
-    tags: [tag, 'Uploads'],
-    summary,
-    security: bearerAuth,
-    requestBody: jsonBody('SingleImagePresignedUrlRequest'),
-    responses: {
-      200: {
-        ...ok('Presigned upload URL created'),
-        content: {
-          'application/json': {
-            schema: presignedUrlResponse,
-          },
-        },
-      },
-      400: validationError,
-      401: unauthorized,
-    },
-  },
-});
-
-const multipleImagePresignedPath = (tag, summary = 'Create image upload presigned URLs') => ({
-  post: {
-    tags: [tag, 'Uploads'],
-    summary,
-    security: bearerAuth,
-    requestBody: jsonBody('MultipleImagePresignedUrlsRequest'),
-    responses: {
-      200: {
-        ...ok('Presigned upload URLs created'),
-        content: {
-          'application/json': {
-            schema: multiplePresignedUrlsResponse,
-          },
-        },
-      },
-      400: validationError,
-      401: unauthorized,
-    },
-  },
-});
-
 const blogCrud = crudPath({
   tag: 'Blogs',
   collectionName: 'blogs',
   itemName: 'blog',
   schemaName: 'Blog',
-  createSchema: 'BlogCreate',
-  updateSchema: 'BlogUpdate',
+  publicItem: true,
   listParameters: [
     ...pageLimitParams,
     enumQuery('status', ['draft', 'published', 'archived']),
@@ -397,8 +272,6 @@ const eventCrud = crudPath({
   collectionName: 'events',
   itemName: 'event',
   schemaName: 'Event',
-  createSchema: 'EventCreate',
-  updateSchema: 'EventUpdate',
   listParameters: [
     ...pageLimitParams,
     enumQuery('status', ['draft', 'upcoming', 'ongoing', 'completed', 'cancelled']),
@@ -412,8 +285,6 @@ const jobCrud = crudPath({
   collectionName: 'jobs',
   itemName: 'job',
   schemaName: 'Job',
-  createSchema: 'JobCreate',
-  updateSchema: 'JobUpdate',
   listParameters: [
     ...pageLimitParams,
     textQuery('department', 'sales'),
@@ -421,7 +292,6 @@ const jobCrud = crudPath({
     boolQuery('isFeatured'),
     textQuery('search', 'designer'),
   ],
-  adminItem: true,
 });
 
 const pageSeoCrud = crudPath({
@@ -429,8 +299,7 @@ const pageSeoCrud = crudPath({
   collectionName: 'pageSeos',
   itemName: 'pageSeo',
   schemaName: 'PageSeo',
-  createSchema: 'PageSeoCreate',
-  updateSchema: 'PageSeoUpdate',
+  publicItem: true,
   listParameters: [
     ...pageLimitParams,
     enumQuery('status', ['active', 'inactive']),
@@ -444,7 +313,6 @@ const productEnquiryCrud = crudPath({
   itemName: 'productEnquiry',
   schemaName: 'ProductEnquiry',
   createSchema: 'ProductEnquiryCreate',
-  updateSchema: 'ProductEnquiryUpdate',
   listParameters: [
     ...pageLimitParams,
     enumQuery('status', ['new', 'contacted', 'quoted', 'closed', 'cancelled']),
@@ -452,9 +320,8 @@ const productEnquiryCrud = crudPath({
     textQuery('email', 'customer@example.com'),
     textQuery('search', 'sdl'),
   ],
-  adminCreate: false,
-  adminList: true,
-  adminItem: true,
+  publicList: false,
+  publicCreate: true,
 });
 
 const enquiryCrud = crudPath({
@@ -463,7 +330,6 @@ const enquiryCrud = crudPath({
   itemName: 'enquiry',
   schemaName: 'Enquiry',
   createSchema: 'EnquiryCreate',
-  updateSchema: 'EnquiryUpdate',
   listParameters: [
     ...pageLimitParams,
     enumQuery('status', ['new', 'contacted', 'in_progress', 'closed', 'cancelled']),
@@ -471,9 +337,8 @@ const enquiryCrud = crudPath({
     textQuery('email', 'customer@example.com'),
     textQuery('search', 'villa'),
   ],
-  adminCreate: false,
-  adminList: true,
-  adminItem: true,
+  publicList: false,
+  publicCreate: true,
 });
 
 const jobApplicationCrud = crudPath({
@@ -482,7 +347,6 @@ const jobApplicationCrud = crudPath({
   itemName: 'application',
   schemaName: 'JobApplication',
   createSchema: 'JobApplicationCreate',
-  updateSchema: 'JobApplicationUpdate',
   listParameters: [
     ...pageLimitParams,
     enumQuery('status', ['new', 'reviewing', 'shortlisted', 'rejected', 'hired']),
@@ -490,9 +354,8 @@ const jobApplicationCrud = crudPath({
     textQuery('email', 'candidate@example.com'),
     textQuery('search', 'candidate'),
   ],
-  adminCreate: false,
-  adminList: true,
-  adminItem: true,
+  publicList: false,
+  publicCreate: true,
 });
 
 const productCrud = crudPath({
@@ -500,8 +363,6 @@ const productCrud = crudPath({
   collectionName: 'products',
   itemName: 'product',
   schemaName: 'Product',
-  createSchema: 'ProductCreate',
-  updateSchema: 'ProductUpdate',
   listParameters: [
     ...pageLimitParams,
     textQuery('query', 'frosty white'),
@@ -520,48 +381,24 @@ const productCrud = crudPath({
     enumQuery('sortOrder', ['asc', 'desc']),
   ],
 });
-delete productCrud.item.get;
-
-const qrCodeCrud = crudPath({
-  tag: 'QR Codes',
-  collectionName: 'qrCodes',
-  itemName: 'qrCode',
-  schemaName: 'QRCode',
-  createSchema: 'QRCodeCreate',
-  updateSchema: 'QRCodeUpdate',
-  listParameters: [
-    ...pageLimitParams,
-    enumQuery('status', ['active', 'inactive', 'expired']),
-    textQuery('category', 'solid'),
-    textQuery('subcategory', 'solid-textured'),
-    textQuery('productType', 'design-master'),
-    textQuery('productCode', 'SDL-10102-FSR'),
-    textQuery('search', 'sdl'),
-  ],
-  adminCreate: true,
-  adminList: true,
-  adminItem: true,
-});
 
 const aliasPaths = (base, paths) =>
   Object.fromEntries(
     Object.entries(paths).map(([path, value]) => [path.replace('{base}', base), value]),
   );
 
-const resourcePaths = (base, crud, extra = {}) =>
-  aliasPaths(base, {
-    '/api/v1/{base}': crud.collection,
-    '/api/v1/{base}/{id}': crud.item,
-    ...extra,
-  });
+const resourcePaths = (base, crud, extra = {}) => {
+  const paths = { '/api/v1/{base}': crud.collection, ...extra };
+  if (Object.keys(crud.item).length) paths['/api/v1/{base}/{id}'] = crud.item;
+  return aliasPaths(base, paths);
+};
 
 const openApiDocument = {
   openapi: '3.0.3',
   info: {
     title: 'SkyDecor Dubai API',
     version: '1.0.0',
-    description:
-      'Swagger documentation for the SkyDecor Dubai backend routes, including admin, content, product, QR code, enquiry, upload, scan, and health endpoints.',
+    description: 'Public website data and enquiry endpoints, QR scan routes, and health checks.',
   },
   servers: [
     {
@@ -575,7 +412,6 @@ const openApiDocument = {
   ],
   tags: [
     { name: 'Health' },
-    { name: 'Auth' },
     { name: 'Blogs' },
     { name: 'Events' },
     { name: 'Jobs' },
@@ -585,10 +421,32 @@ const openApiDocument = {
     { name: 'Product Enquiries' },
     { name: 'Enquiries' },
     { name: 'QR Codes' },
-    { name: 'Uploads' },
     { name: 'Scan' },
   ],
   paths: {
+    '/api/v1/design-ideas': {
+      get: { tags: ['Design Ideas'], summary: 'List published design ideas', parameters: pageLimitParams, responses: { 200: ok(), 400: validationError } },
+    },
+    '/api/v1/design-ideas/slug/{slug}': {
+      get: { tags: ['Design Ideas'], summary: 'Get a published design idea', parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }], responses: { 200: ok(), 404: notFound } },
+    },
+    '/api/v1/home-slides': {
+      get: { tags: ['Home Slides'], summary: 'List active homepage slides', parameters: pageLimitParams, responses: { 200: ok(), 400: validationError } },
+    },
+    '/api/v1/catalogs': {
+      get: { tags: ['Catalogues'], summary: 'List catalogues', parameters: pageLimitParams, responses: { 200: ok(), 400: validationError } },
+    },
+    '/api/v1/certificates': {
+      get: { tags: ['Certificates'], summary: 'List certificates', parameters: pageLimitParams, responses: { 200: ok(), 400: validationError } },
+    },
+    '/api/v1/page-banners/lookup': {
+      get: {
+        tags: ['Page Banners'],
+        summary: 'Get the banner for a page path',
+        parameters: [{ name: 'path', in: 'query', required: true, schema: { type: 'string', example: '/about-us' } }],
+        responses: { 200: ok('Banner or null'), 400: validationError },
+      },
+    },
     '/api-docs': {
       get: {
         tags: ['Health'],
@@ -697,149 +555,11 @@ const openApiDocument = {
         },
       },
     },
-    '/api/v1/auth/login': {
-      post: {
-        tags: ['Auth'],
-        summary: 'Login admin',
-        requestBody: jsonBody('AdminLogin'),
-        responses: {
-          200: {
-            ...ok('Admin authenticated'),
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    status: success,
-                    data: {
-                      type: 'object',
-                      properties: {
-                        token: { type: 'string' },
-                        admin: { $ref: '#/components/schemas/Admin' },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-          400: validationError,
-          401: unauthorized,
-        },
-      },
-    },
-    '/api/v1/auth/me': {
-      get: {
-        tags: ['Auth'],
-        summary: 'Get current admin profile',
-        security: bearerAuth,
-        responses: {
-          200: {
-            ...ok('Current admin'),
-            content: {
-              'application/json': {
-                schema: itemResponse('admin', 'Admin'),
-              },
-            },
-          },
-          401: unauthorized,
-        },
-      },
-    },
-    '/api/v1/auth/admins': {
-      get: {
-        tags: ['Auth'],
-        summary: 'List admins',
-        security: bearerAuth,
-        responses: {
-          200: {
-            ...ok('Admin list'),
-            content: {
-              'application/json': {
-                schema: listResponse('admins', 'Admin'),
-              },
-            },
-          },
-          401: unauthorized,
-          403: forbidden,
-        },
-      },
-      post: {
-        tags: ['Auth'],
-        summary: 'Create admin',
-        security: bearerAuth,
-        requestBody: jsonBody('AdminCreate'),
-        responses: {
-          201: {
-            ...created('Admin created and token returned'),
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    status: success,
-                    data: {
-                      type: 'object',
-                      properties: {
-                        token: { type: 'string' },
-                        admin: { $ref: '#/components/schemas/Admin' },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-          400: validationError,
-          401: unauthorized,
-          403: forbidden,
-        },
-      },
-    },
-    '/api/v1/auth/admins/{id}': {
-      patch: {
-        tags: ['Auth'],
-        summary: 'Update admin',
-        security: bearerAuth,
-        parameters: [idParam],
-        requestBody: jsonBody('AdminUpdate'),
-        responses: {
-          200: {
-            ...ok('Admin updated'),
-            content: {
-              'application/json': {
-                schema: itemResponse('admin', 'Admin'),
-              },
-            },
-          },
-          400: validationError,
-          401: unauthorized,
-          403: forbidden,
-          404: notFound,
-        },
-      },
-      delete: {
-        tags: ['Auth'],
-        summary: 'Delete admin',
-        security: bearerAuth,
-        parameters: [idParam],
-        responses: {
-          204: noContent,
-          400: validationError,
-          401: unauthorized,
-          403: forbidden,
-          404: notFound,
-        },
-      },
-    },
     ...resourcePaths('blogs', blogCrud, {
       '/api/v1/{base}/slug/{slug}': withSlugLookup('Blogs', 'blog', 'Blog'),
-      '/api/v1/{base}/image/presigned-url': imagePresignedPath('Blogs'),
     }),
     ...resourcePaths('events', eventCrud, {
       '/api/v1/{base}/slug/{slug}': withSlugLookup('Events', 'event', 'Event'),
-      '/api/v1/{base}/image/presigned-url': imagePresignedPath('Events'),
-      '/api/v1/{base}/images/presigned-urls': multipleImagePresignedPath('Events'),
     }),
     ...resourcePaths('jobs', jobCrud, {
       '/api/v1/{base}/slug/{slug}': withSlugLookup('Jobs', 'job', 'Job'),
@@ -847,11 +567,9 @@ const openApiDocument = {
     ...resourcePaths('job-applications', jobApplicationCrud),
     ...resourcePaths('page-seos', pageSeoCrud, {
       '/api/v1/{base}/slug/{slug}': withSlugLookup('Page SEO', 'pageSeo', 'PageSeo'),
-      '/api/v1/{base}/image/presigned-url': imagePresignedPath('Page SEO'),
     }),
     ...resourcePaths('page-seo', pageSeoCrud, {
       '/api/v1/{base}/slug/{slug}': withSlugLookup('Page SEO', 'pageSeo', 'PageSeo'),
-      '/api/v1/{base}/image/presigned-url': imagePresignedPath('Page SEO'),
     }),
     ...resourcePaths('product-enquiries', productEnquiryCrud),
     ...resourcePaths('product-enquiry', productEnquiryCrud),
@@ -954,26 +672,7 @@ const openApiDocument = {
         },
       },
     }),
-    ...resourcePaths('qrcodes', qrCodeCrud, {
-      '/api/v1/{base}/stats': {
-        get: {
-          tags: ['QR Codes'],
-          summary: 'Get QR code statistics',
-          security: bearerAuth,
-          responses: {
-            200: {
-              ...ok('QR code stats'),
-              content: {
-                'application/json': {
-                  schema: itemResponse('stats', 'QRCodeStats'),
-                },
-              },
-            },
-            401: unauthorized,
-          },
-        },
-      },
-      '/api/v1/{base}/image/presigned-url': imagePresignedPath('QR Codes'),
+    ...aliasPaths('qrcodes', {
       '/api/v1/{base}/scan/{code}': {
         get: {
           tags: ['QR Codes', 'Scan'],
@@ -1027,16 +726,7 @@ const openApiDocument = {
         },
       },
     }),
-    ...resourcePaths('qrcode', qrCodeCrud, {
-      '/api/v1/{base}/stats': {
-        get: {
-          tags: ['QR Codes'],
-          summary: 'Get QR code statistics',
-          security: bearerAuth,
-          responses: { 200: ok('QR code stats'), 401: unauthorized },
-        },
-      },
-      '/api/v1/{base}/image/presigned-url': imagePresignedPath('QR Codes'),
+    ...aliasPaths('qrcode', {
       '/api/v1/{base}/scan/{code}': {
         get: {
           tags: ['QR Codes', 'Scan'],
@@ -1074,10 +764,6 @@ const openApiDocument = {
         },
       },
     }),
-    '/api/v1/uploads/presigned-url': imagePresignedPath('Uploads'),
-    '/api/v1/upload/presigned-url': imagePresignedPath('Uploads'),
-    '/api/v1/uploads/presigned-urls': multipleImagePresignedPath('Uploads'),
-    '/api/v1/upload/presigned-urls': multipleImagePresignedPath('Uploads'),
     '/scan/qr-code/{productType}/{productCode}': {
       get: {
         tags: ['Scan'],
@@ -1124,49 +810,31 @@ const openApiDocument = {
     },
   },
   components: {
-    securitySchemes: {
-      bearerAuth: {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-      },
-    },
     schemas: {
       Error: errorResponse,
-      Admin: {
+      BlogFaq: {
+        type: 'object',
+        required: ['question', 'answer'],
+        properties: { question: { type: 'string' }, answer: { type: 'string' } },
+      },
+      BlogSeo: {
         type: 'object',
         properties: {
-          _id: objectId,
-          name: { type: 'string', example: 'SkyDecor Admin' },
-          email: { type: 'string', format: 'email', example: 'admin@skydecor.ae' },
-          role: { type: 'string', enum: ['admin', 'superadmin'], example: 'admin' },
-          isActive: { type: 'boolean', example: true },
-          lastLoginAt: dateTime,
-          createdAt: dateTime,
-          updatedAt: dateTime,
+          metaKeywords: { type: 'array', items: { type: 'string' } },
+          canonicalUrl: { type: 'string', format: 'uri' },
+          ogTitle: { type: 'string', maxLength: 70 },
+          ogDescription: { type: 'string', maxLength: 170 },
+          ogImage: { type: 'string', format: 'uri' },
+          twitterTitle: { type: 'string', maxLength: 70 },
+          twitterDescription: { type: 'string', maxLength: 170 },
+          twitterImage: { type: 'string', format: 'uri' },
+          robots: { type: 'string', enum: ['index,follow', 'noindex,follow', 'index,nofollow', 'noindex,nofollow'] },
+          structuredData: {
+            type: 'array',
+            description: 'Multiple JSON-LD objects, such as BlogPosting, BreadcrumbList and FAQPage.',
+            items: { type: 'object', required: ['@type'], additionalProperties: true, properties: { '@type': { type: 'string' } } },
+          },
         },
-      },
-      AdminLogin: {
-        type: 'object',
-        required: ['email', 'password'],
-        properties: {
-          email: { type: 'string', format: 'email', example: 'admin@skydecor.ae' },
-          password: { type: 'string', format: 'password', example: 'StrongPass123' },
-        },
-      },
-      AdminCreate: {
-        type: 'object',
-        required: ['name', 'email', 'password'],
-        properties: {
-          name: { type: 'string', example: 'Operations Admin' },
-          email: { type: 'string', format: 'email', example: 'ops@skydecor.ae' },
-          password: { type: 'string', minLength: 8, example: 'StrongPass123' },
-          role: { type: 'string', enum: ['admin', 'superadmin'], default: 'admin' },
-          isActive: { type: 'boolean', default: true },
-        },
-      },
-      AdminUpdate: {
-        allOf: [{ $ref: '#/components/schemas/AdminCreate' }],
       },
       Blog: {
         type: 'object',
@@ -1175,41 +843,21 @@ const openApiDocument = {
           title: { type: 'string', example: 'Interior Design Ideas in Dubai' },
           slug: { type: 'string', example: 'interior-design-ideas-dubai' },
           excerpt: { type: 'string' },
-          content: { type: 'string' },
+          content: { type: 'string', description: 'React Quill HTML content.' },
           coverImage: { type: 'string', format: 'uri' },
           authorName: { type: 'string', example: 'SkyDecor Dubai' },
           categories: { type: 'array', items: { type: 'string' } },
           tags: { type: 'array', items: { type: 'string' } },
           metaTitle: { type: 'string' },
           metaDescription: { type: 'string' },
+          seo: { $ref: '#/components/schemas/BlogSeo' },
+          faqs: { type: 'array', items: { $ref: '#/components/schemas/BlogFaq' } },
           status: { type: 'string', enum: ['draft', 'published', 'archived'] },
           isFeatured: { type: 'boolean' },
           publishedAt: dateTime,
           createdAt: dateTime,
           updatedAt: dateTime,
         },
-      },
-      BlogCreate: {
-        type: 'object',
-        required: ['title', 'slug', 'content'],
-        properties: {
-          title: { type: 'string' },
-          slug: { type: 'string' },
-          excerpt: { type: 'string', maxLength: 300 },
-          content: { type: 'string' },
-          coverImage: { type: 'string', format: 'uri' },
-          authorName: { type: 'string' },
-          categories: { type: 'array', items: { type: 'string' } },
-          tags: { type: 'array', items: { type: 'string' } },
-          metaTitle: { type: 'string', maxLength: 70 },
-          metaDescription: { type: 'string', maxLength: 170 },
-          status: { type: 'string', enum: ['draft', 'published', 'archived'] },
-          isFeatured: { type: 'boolean' },
-          publishedAt: { type: 'string', format: 'date-time' },
-        },
-      },
-      BlogUpdate: {
-        allOf: [{ $ref: '#/components/schemas/BlogCreate' }],
       },
       Event: {
         type: 'object',
@@ -1223,10 +871,12 @@ const openApiDocument = {
           startDate: dateTime,
           endDate: dateTime,
           location: { $ref: '#/components/schemas/EventLocation' },
-          images: { type: 'array', items: { type: 'string', format: 'uri' } },
+          coverImage: { type: 'string', description: 'HTTPS image URL or local /images/ path.' },
+          images: { type: 'array', items: { type: 'string' }, description: 'Gallery image URLs or local /images/ paths.' },
           registrationUrl: { type: 'string', format: 'uri' },
           metaTitle: { type: 'string' },
           metaDescription: { type: 'string' },
+          seo: { $ref: '#/components/schemas/BlogSeo' },
           status: {
             type: 'string',
             enum: ['draft', 'upcoming', 'ongoing', 'completed', 'cancelled'],
@@ -1245,32 +895,6 @@ const openApiDocument = {
           city: { type: 'string', example: 'Dubai' },
           country: { type: 'string', example: 'UAE' },
         },
-      },
-      EventCreate: {
-        type: 'object',
-        required: ['title', 'slug', 'description', 'startDate'],
-        properties: {
-          title: { type: 'string' },
-          slug: { type: 'string' },
-          shortDescription: { type: 'string', maxLength: 300 },
-          description: { type: 'string' },
-          highlights: { type: 'array', items: { type: 'string' } },
-          startDate: { type: 'string', format: 'date-time' },
-          endDate: { type: 'string', format: 'date-time' },
-          location: { $ref: '#/components/schemas/EventLocation' },
-          images: { type: 'array', items: { type: 'string', format: 'uri' } },
-          registrationUrl: { type: 'string', format: 'uri' },
-          metaTitle: { type: 'string', maxLength: 70 },
-          metaDescription: { type: 'string', maxLength: 170 },
-          status: {
-            type: 'string',
-            enum: ['draft', 'upcoming', 'ongoing', 'completed', 'cancelled'],
-          },
-          isFeatured: { type: 'boolean' },
-        },
-      },
-      EventUpdate: {
-        allOf: [{ $ref: '#/components/schemas/EventCreate' }],
       },
       Job: {
         type: 'object',
@@ -1296,32 +920,6 @@ const openApiDocument = {
           createdAt: dateTime,
           updatedAt: dateTime,
         },
-      },
-      JobCreate: {
-        type: 'object',
-        required: ['title', 'slug', 'department', 'summary', 'description'],
-        properties: {
-          title: { type: 'string' },
-          slug: { type: 'string' },
-          department: { type: 'string' },
-          location: { type: 'string' },
-          employmentType: {
-            type: 'string',
-            enum: ['full-time', 'part-time', 'contract', 'internship'],
-          },
-          experienceLevel: { type: 'string' },
-          summary: { type: 'string', maxLength: 360 },
-          description: { type: 'string' },
-          responsibilities: { type: 'array', items: { type: 'string' } },
-          requirements: { type: 'array', items: { type: 'string' } },
-          benefits: { type: 'array', items: { type: 'string' } },
-          status: { type: 'string', enum: ['draft', 'open', 'closed'] },
-          isFeatured: { type: 'boolean' },
-          publishedAt: { type: 'string', format: 'date-time' },
-        },
-      },
-      JobUpdate: {
-        allOf: [{ $ref: '#/components/schemas/JobCreate' }],
       },
       JobApplication: {
         type: 'object',
@@ -1360,16 +958,6 @@ const openApiDocument = {
           message: { type: 'string' },
         },
       },
-      JobApplicationUpdate: {
-        type: 'object',
-        properties: {
-          status: {
-            type: 'string',
-            enum: ['new', 'reviewing', 'shortlisted', 'rejected', 'hired'],
-          },
-          notes: { type: 'string' },
-        },
-      },
       PageSeo: {
         type: 'object',
         properties: {
@@ -1394,32 +982,6 @@ const openApiDocument = {
           createdAt: dateTime,
           updatedAt: dateTime,
         },
-      },
-      PageSeoCreate: {
-        type: 'object',
-        required: ['pageName', 'pageSlug', 'metaTitle', 'metaDescription'],
-        properties: {
-          pageName: { type: 'string' },
-          pageSlug: { type: 'string' },
-          metaTitle: { type: 'string', maxLength: 70 },
-          metaDescription: { type: 'string', maxLength: 170 },
-          metaKeywords: { type: 'array', items: { type: 'string' } },
-          canonicalUrl: { type: 'string', format: 'uri' },
-          ogTitle: { type: 'string', maxLength: 70 },
-          ogDescription: { type: 'string', maxLength: 170 },
-          ogImage: { type: 'string', format: 'uri' },
-          twitterTitle: { type: 'string', maxLength: 70 },
-          twitterDescription: { type: 'string', maxLength: 170 },
-          twitterImage: { type: 'string', format: 'uri' },
-          robots: {
-            type: 'string',
-            enum: ['index,follow', 'noindex,follow', 'index,nofollow', 'noindex,nofollow'],
-          },
-          status: { type: 'string', enum: ['active', 'inactive'] },
-        },
-      },
-      PageSeoUpdate: {
-        allOf: [{ $ref: '#/components/schemas/PageSeoCreate' }],
       },
       Product: {
         type: 'object',
@@ -1450,42 +1012,6 @@ const openApiDocument = {
           createdAt: dateTime,
           updatedAt: dateTime,
         },
-      },
-      ProductCreate: {
-        type: 'object',
-        required: [
-          'productCode',
-          'productType',
-          'productName',
-          'category',
-          'subCategory',
-          'size',
-          'thickness',
-          'width',
-          'image',
-          'pdfUrlPath',
-        ],
-        properties: {
-          id: { type: 'integer', minimum: 1 },
-          productCode: { type: 'string', example: 'sdl-10102-fsr' },
-          productType: { type: 'string', example: 'decorative-hpl' },
-          productName: { type: 'string', example: 'sdl-10102' },
-          designName: { type: 'string', example: 'frosty white' },
-          category: { type: 'string', example: 'design-master' },
-          subCategory: { type: 'string', example: 'solid-textured' },
-          textureCode: { type: 'string', example: 'FSR' },
-          texture: { type: 'string', example: 'flute silk raso' },
-          size: { type: 'string', example: '4ft*8ft' },
-          thickness: { type: 'string', example: '0.8mm' },
-          width: { type: 'string', example: '1220mm' },
-          image: { type: 'array', items: { type: 'string', format: 'uri' } },
-          pdfUrlPath: { type: 'string', format: 'uri' },
-          isActive: { type: 'boolean' },
-          status: { type: 'string', enum: ['active', 'inactive'] },
-        },
-      },
-      ProductUpdate: {
-        allOf: [{ $ref: '#/components/schemas/ProductCreate' }],
       },
       Enquiry: {
         type: 'object',
@@ -1520,17 +1046,7 @@ const openApiDocument = {
           subject: { type: 'string' },
           service: { type: 'string' },
           message: { type: 'string' },
-          source: { type: 'string', enum: ['website', 'whatsapp', 'phone', 'email', 'admin'] },
-          status: {
-            type: 'string',
-            enum: ['new', 'contacted', 'in_progress', 'closed', 'cancelled'],
-          },
-          assignedTo: { type: 'string' },
-          notes: { type: 'string' },
         },
-      },
-      EnquiryUpdate: {
-        allOf: [{ $ref: '#/components/schemas/EnquiryCreate' }],
       },
       ProductEnquiry: {
         type: 'object',
@@ -1566,23 +1082,6 @@ const openApiDocument = {
           companyName: { type: 'string' },
           quantity: { type: 'integer', minimum: 1, default: 1 },
           message: { type: 'string' },
-        },
-      },
-      ProductEnquiryUpdate: {
-        type: 'object',
-        properties: {
-          productCode: { type: 'string' },
-          productName: { type: 'string' },
-          name: { type: 'string' },
-          email: { type: 'string', format: 'email' },
-          phone: { type: 'string' },
-          companyName: { type: 'string' },
-          quantity: { type: 'integer', minimum: 1 },
-          message: { type: 'string' },
-          source: { type: 'string', enum: ['website', 'whatsapp', 'phone', 'email', 'admin'] },
-          status: { type: 'string', enum: ['new', 'contacted', 'quoted', 'closed', 'cancelled'] },
-          assignedTo: { type: 'string' },
-          notes: { type: 'string' },
         },
       },
       QRCode: {
@@ -1622,88 +1121,10 @@ const openApiDocument = {
           userAgent: { type: 'string' },
         },
       },
-      QRCodeCreate: {
-        type: 'object',
-        required: [
-          'productCode',
-          'productName',
-          'category',
-          'subcategory',
-          'productType',
-          'qrCodeImage',
-          'linkInQrCode',
-          'productPdfPath',
-          'productImageUrl',
-        ],
-        properties: {
-          id: { type: 'integer', minimum: 1 },
-          productCode: { type: 'string', example: 'SDL-10102-FSR' },
-          productName: { type: 'string', example: 'sdl-10102' },
-          category: { type: 'string', example: 'solid' },
-          subcategory: { type: 'string', example: 'solid-textured' },
-          productType: { type: 'string', example: 'design-master' },
-          qrCodeImage: { type: 'string', format: 'uri' },
-          linkInQrCode: { type: 'string', format: 'uri' },
-          productPdfPath: { type: 'string' },
-          productImageUrl: { type: 'string', format: 'uri' },
-          status: { type: 'string', enum: ['active', 'inactive', 'expired'] },
-          expiryDate: { type: 'string', format: 'date-time' },
-          generatedBy: { type: 'string' },
-        },
-      },
-      QRCodeUpdate: {
-        allOf: [{ $ref: '#/components/schemas/QRCodeCreate' }],
-      },
       QRCodeScanRequest: {
         type: 'object',
         properties: {
           location: { type: 'string', example: 'Dubai showroom' },
-        },
-      },
-      QRCodeStats: {
-        type: 'object',
-        properties: {
-          totalQRCodes: { type: 'integer', example: 266 },
-          totalScans: { type: 'integer', example: 1200 },
-          activeQRCodes: { type: 'integer', example: 250 },
-          inactiveQRCodes: { type: 'integer', example: 10 },
-          expiredQRCodes: { type: 'integer', example: 6 },
-        },
-      },
-      SingleImagePresignedUrlRequest: {
-        type: 'object',
-        required: ['fileName', 'contentType', 'fileSize'],
-        properties: {
-          fileName: { type: 'string', example: 'product.jpg' },
-          contentType: {
-            type: 'string',
-            example: 'image/jpeg',
-            enum: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'],
-          },
-          fileSize: { type: 'integer', minimum: 1, example: 240000 },
-          folder: { type: 'string', example: 'products' },
-        },
-      },
-      MultipleImagePresignedUrlsRequest: {
-        type: 'object',
-        required: ['files'],
-        properties: {
-          folder: { type: 'string', example: 'events' },
-          files: {
-            type: 'array',
-            items: {
-              allOf: [{ $ref: '#/components/schemas/SingleImagePresignedUrlRequest' }],
-            },
-          },
-        },
-      },
-      PresignedUrl: {
-        type: 'object',
-        properties: {
-          uploadUrl: { type: 'string', format: 'uri' },
-          publicUrl: { type: 'string', format: 'uri' },
-          key: { type: 'string', example: 'uploads/images/products/product.jpg' },
-          expiresIn: { type: 'integer', example: 300 },
         },
       },
     },

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { useAppSelector } from "@/store/hooks";
-import styles from "./GlobalSpinner.module.css";
+import styles from "@/public/assets/styles/GlobalSpinner.module.css";
 
 const PRODUCT_LOADING_STATUSES = [
   "itemsStatus",

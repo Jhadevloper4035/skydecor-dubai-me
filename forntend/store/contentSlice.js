@@ -1,13 +1,9 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
-  findFallbackBlog,
-  findFallbackEvent,
   getBlogFromApi,
   getBlogsFromApi,
   getEventFromApi,
   getEventsFromApi,
-  localBlogs,
-  localEvents,
   normalizeBlog,
   normalizeEvent,
 } from "@/lib/contentApi";
@@ -15,8 +11,7 @@ import {
 export const fetchBlogs = createAsyncThunk(
   "content/fetchBlogs",
   async (params = {}) => {
-    const blogs = await getBlogsFromApi(params);
-    return blogs?.length ? blogs : localBlogs;
+    return getBlogsFromApi(params);
   },
   {
     condition: (_, { getState }) => {
@@ -29,8 +24,7 @@ export const fetchBlogs = createAsyncThunk(
 export const fetchEvents = createAsyncThunk(
   "content/fetchEvents",
   async (params = {}) => {
-    const events = await getEventsFromApi(params);
-    return events?.length ? events : localEvents;
+    return getEventsFromApi(params);
   },
   {
     condition: (_, { getState }) => {
@@ -43,7 +37,7 @@ export const fetchEvents = createAsyncThunk(
 export const fetchBlogBySlug = createAsyncThunk(
   "content/fetchBlogBySlug",
   async (slugOrId) => {
-    const blog = (await getBlogFromApi(slugOrId)) || findFallbackBlog(slugOrId);
+    const blog = await getBlogFromApi(slugOrId);
     return blog ? normalizeBlog(blog) : null;
   }
 );
@@ -51,7 +45,7 @@ export const fetchBlogBySlug = createAsyncThunk(
 export const fetchEventBySlug = createAsyncThunk(
   "content/fetchEventBySlug",
   async (slugOrId) => {
-    const event = (await getEventFromApi(slugOrId)) || findFallbackEvent(slugOrId);
+    const event = await getEventFromApi(slugOrId);
     return event ? normalizeEvent(event) : null;
   }
 );
@@ -59,10 +53,10 @@ export const fetchEventBySlug = createAsyncThunk(
 const contentSlice = createSlice({
   name: "content",
   initialState: {
-    blogs: localBlogs,
+    blogs: [],
     blogsStatus: "idle",
     blogsError: null,
-    events: localEvents,
+    events: [],
     eventsStatus: "idle",
     eventsError: null,
     selectedBlog: null,

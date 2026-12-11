@@ -55,6 +55,9 @@ jobs:
       - name: Test backend
         run: npm test
         working-directory: backend
+        env:
+          NODE_ENV: test
+          MONGO_URI: mongodb://localhost:27017/skydecor_ci
 
       - name: Verify backend runtime imports
         run: node -e "import('./src/index.js')"
@@ -62,7 +65,6 @@ jobs:
         env:
           NODE_ENV: test
           MONGO_URI: mongodb://localhost:27017/skydecor_ci
-          JWT_SECRET: 0123456789abcdef0123456789abcdef
 
       - name: Lint frontend
         run: npm run lint
@@ -214,24 +216,12 @@ jobs:
           NGINX_HTTP_PORT: ${{ secrets.PROD_NGINX_HTTP_PORT }}
           MONGO_URI: ${{ secrets.PROD_MONGO_URI }}
           ALLOWED_ORIGINS: ${{ secrets.PROD_ALLOWED_ORIGINS }}
-          JWT_SECRET: ${{ secrets.PROD_JWT_SECRET }}
-          JWT_EXPIRES_IN: ${{ secrets.PROD_JWT_EXPIRES_IN }}
-          BOOTSTRAP_SUPERADMIN_NAME: ${{ secrets.BOOTSTRAP_SUPERADMIN_NAME }}
-          BOOTSTRAP_SUPERADMIN_EMAIL: ${{ secrets.BOOTSTRAP_SUPERADMIN_EMAIL }}
-          BOOTSTRAP_SUPERADMIN_PASSWORD: ${{ secrets.BOOTSTRAP_SUPERADMIN_PASSWORD }}
-          AWS_REGION: ${{ secrets.AWS_REGION }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          S3_BUCKET: ${{ secrets.S3_BUCKET }}
-          S3_PUBLIC_BASE_URL: ${{ secrets.S3_PUBLIC_BASE_URL }}
-          S3_KEY_PREFIX: ${{ secrets.S3_KEY_PREFIX }}
-          S3_PRESIGNED_EXPIRES_SECONDS: ${{ secrets.S3_PRESIGNED_EXPIRES_SECONDS }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
           fingerprint: ${{ secrets.EC2_HOST_FINGERPRINT }}
-          envs: DOCKERHUB_USERNAME,DOCKERHUB_TOKEN,APP_IMAGE,FRONTEND_IMAGE,GITHUB_REPOSITORY,GIT_COMMIT_SHA,NGINX_HTTP_PORT,MONGO_URI,ALLOWED_ORIGINS,JWT_SECRET,JWT_EXPIRES_IN,BOOTSTRAP_SUPERADMIN_NAME,BOOTSTRAP_SUPERADMIN_EMAIL,BOOTSTRAP_SUPERADMIN_PASSWORD,AWS_REGION,AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,S3_BUCKET,S3_PUBLIC_BASE_URL,S3_KEY_PREFIX,S3_PRESIGNED_EXPIRES_SECONDS
+          envs: DOCKERHUB_USERNAME,DOCKERHUB_TOKEN,APP_IMAGE,FRONTEND_IMAGE,GITHUB_REPOSITORY,GIT_COMMIT_SHA,NGINX_HTTP_PORT,MONGO_URI,ALLOWED_ORIGINS
           script: |
             set -eu
 
@@ -246,8 +236,6 @@ jobs:
 
             : "${MONGO_URI:?PROD_MONGO_URI secret is required}"
             : "${ALLOWED_ORIGINS:?PROD_ALLOWED_ORIGINS secret is required}"
-            : "${JWT_SECRET:?PROD_JWT_SECRET secret is required}"
-
             printf '%s\n' \
               "PORT=8080" \
               "NGINX_HTTP_PORT=${NGINX_HTTP_PORT:-80}" \
@@ -257,19 +245,7 @@ jobs:
               "TRUST_PROXY=1" \
               "MONGO_URI=$MONGO_URI" \
               "ALLOWED_ORIGINS=$ALLOWED_ORIGINS" \
-              "JWT_SECRET=$JWT_SECRET" \
-              "JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-1d}" \
-              "BOOTSTRAP_SUPERADMIN_NAME=$BOOTSTRAP_SUPERADMIN_NAME" \
-              "BOOTSTRAP_SUPERADMIN_EMAIL=$BOOTSTRAP_SUPERADMIN_EMAIL" \
-              "BOOTSTRAP_SUPERADMIN_PASSWORD=$BOOTSTRAP_SUPERADMIN_PASSWORD" \
               "DB_AUTO_INDEX=false" \
-              "AWS_REGION=$AWS_REGION" \
-              "AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID" \
-              "AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY" \
-              "S3_BUCKET=$S3_BUCKET" \
-              "S3_PUBLIC_BASE_URL=$S3_PUBLIC_BASE_URL" \
-              "S3_KEY_PREFIX=${S3_KEY_PREFIX:-uploads/images}" \
-              "S3_PRESIGNED_EXPIRES_SECONDS=${S3_PRESIGNED_EXPIRES_SECONDS:-300}" \
               > .env.production
 
             chmod 600 .env.production

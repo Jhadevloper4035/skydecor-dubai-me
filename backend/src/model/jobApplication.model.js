@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { optionalHttpUrl, validEmail } from '../utils/schemaValidators.js';
 
 const jobApplicationSchema = new mongoose.Schema(
   {
@@ -28,6 +29,7 @@ const jobApplicationSchema = new mongoose.Schema(
       required: true,
       trim: true,
       lowercase: true,
+      validate: { validator: validEmail, message: 'Invalid email address.' },
     },
     phone: {
       type: String,
@@ -41,10 +43,12 @@ const jobApplicationSchema = new mongoose.Schema(
     portfolioUrl: {
       type: String,
       trim: true,
+      validate: optionalHttpUrl,
     },
     resumeUrl: {
       type: String,
       trim: true,
+      validate: optionalHttpUrl,
     },
     message: {
       type: String,

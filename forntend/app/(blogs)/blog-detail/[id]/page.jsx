@@ -1,13 +1,13 @@
 import BlogDetail1 from "@/components/blogs/BlogDetail1";
 import RelatedBlogs from "@/components/blogs/RelatedBlogs";
 
-import { findFallbackBlog, getBlogFromApi } from "@/lib/contentApi";
+import { getBlogFromApi } from "@/lib/contentApi";
 import React from "react";
 import { notFound } from "next/navigation";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const blog = (await getBlogFromApi(id)) || findFallbackBlog(id);
+  const blog = await getBlogFromApi(id);
 
   if (!blog) {
     return {
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }) {
 
 export default async function BlogDetailsPage1({ params }) {
   const { id } = await params;
-  const blog = (await getBlogFromApi(id)) || findFallbackBlog(id);
+  const blog = await getBlogFromApi(id);
 
   if (!blog) notFound();
 

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import createSlug from '../utils/slug.js';
+import { httpUrl } from '../utils/schemaValidators.js';
 
 const trimStringList = (values) => {
   const valueList = Array.isArray(values)
@@ -8,7 +9,7 @@ const trimStringList = (values) => {
       ? [values]
       : [];
 
-  return valueList.map((value) => (typeof value === 'string' ? value.trim() : '')).filter(Boolean);
+  return valueList.map((value) => (typeof value === 'string' ? value.trim() : value));
 };
 
 const productSchema = new mongoose.Schema(
@@ -18,6 +19,7 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Product id is required'],
       unique: true,
       min: [1, 'Product id must be a positive number'],
+      validate: Number.isInteger,
     },
     productCode: {
       type: String,
@@ -116,11 +118,16 @@ const productSchema = new mongoose.Schema(
       type: [String],
       required: [true, 'Image URL is required'],
       set: trimStringList,
+      validate: {
+        validator: (images) => images.length > 0 && images.every(httpUrl),
+        message: 'At least one valid image URL is required.',
+      },
     },
     pdfUrlPath: {
       type: String,
       required: [true, 'PDF URL is required'],
       trim: true,
+      validate: httpUrl,
     },
     searchText: {
       type: String,
@@ -327,33 +334,32 @@ productSchema.statics.getFilterOptions = async function getFilterOptions(filters
     sizes,
     thicknesses,
     widths,
-  ] =
-    await Promise.all([
-      this.distinct('productType', baseFilter),
-      this.aggregate([
-        { $match: baseFilter },
-        {
-          $group: {
-            _id: {
-              productType: '$productType',
-              category: '$category',
-            },
+  ] = await Promise.all([
+    this.distinct('productType', baseFilter),
+    this.aggregate([
+      { $match: baseFilter },
+      {
+        $group: {
+          _id: {
+            productType: '$productType',
+            category: '$category',
           },
         },
-        {
-          $group: {
-            _id: '$_id.productType',
-            categories: { $addToSet: '$_id.category' },
-          },
+      },
+      {
+        $group: {
+          _id: '$_id.productType',
+          categories: { $addToSet: '$_id.category' },
         },
-      ]),
-      this.distinct('category', categoryFilter),
-      this.distinct('subCategory', subCategoryFilter),
-      this.distinct('texture', textureFilter),
-      this.distinct('size', selectedFilter),
-      this.distinct('thickness', selectedFilter),
-      this.distinct('width', selectedFilter),
-    ]);
+      },
+    ]),
+    this.distinct('category', categoryFilter),
+    this.distinct('subCategory', subCategoryFilter),
+    this.distinct('texture', textureFilter),
+    this.distinct('size', selectedFilter),
+    this.distinct('thickness', selectedFilter),
+    this.distinct('width', selectedFilter),
+  ]);
 
   return {
     selected: {

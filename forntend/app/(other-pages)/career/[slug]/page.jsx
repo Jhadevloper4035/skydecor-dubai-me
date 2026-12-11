@@ -1,3 +1,4 @@
+import { BannerBackground, PageBreadcrumbs } from "@/components/banners/PageBanners";
 import CareerDetail from "@/components/careers/CareerDetail";
 import { getJobBySlug } from "@/lib/careersApi";
 import Link from "next/link";
@@ -27,15 +28,12 @@ export default async function CareerDetailPage({ params }) {
 
   return (
     <>
-      <div
-        className="page-title"
-        style={{ backgroundImage: "url(/images/section/page-title.jpg)" }}
-      >
+      <BannerBackground>
         <div className="container-full">
           <div className="row">
             <div className="col-12">
               <h3 className="heading text-center">{job.title}</h3>
-              <ul className="breadcrumbs d-flex align-items-center justify-content-center">
+              <PageBreadcrumbs className="breadcrumbs d-flex align-items-center justify-content-center">
                 <li>
                   <Link className="link" href="/">
                     Home
@@ -53,11 +51,11 @@ export default async function CareerDetailPage({ params }) {
                   <i className="icon-arrRight" />
                 </li>
                 <li>{job.title}</li>
-              </ul>
+              </PageBreadcrumbs>
             </div>
           </div>
         </div>
-      </div>
+      </BannerBackground>
       <CareerDetail job={job} />
     </>
   );

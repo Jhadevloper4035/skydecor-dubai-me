@@ -1,4 +1,5 @@
 import { body, param, query } from 'express-validator';
+import { httpUrl } from '../utils/schemaValidators.js';
 
 const objectIdParam = () => param('id').isMongoId().withMessage('must be a valid MongoDB ObjectId');
 
@@ -19,20 +20,20 @@ export const createQRCodeValidator = [
     .trim()
     .notEmpty()
     .withMessage('is required')
-    .isURL()
+    .custom(httpUrl)
     .withMessage('must be a URL'),
   body('linkInQrCode')
     .trim()
     .notEmpty()
     .withMessage('is required')
-    .isURL()
+    .custom(httpUrl)
     .withMessage('must be a URL'),
   body('productPdfPath').trim().notEmpty().withMessage('is required'),
   body('productImageUrl')
     .trim()
     .notEmpty()
     .withMessage('is required')
-    .isURL()
+    .custom(httpUrl)
     .withMessage('must be a URL'),
   statusValidator(),
   body('expiryDate').optional().isISO8601().withMessage('must be a valid ISO 8601 date'),
@@ -46,10 +47,10 @@ export const updateQRCodeValidator = [
   body('category').optional().trim().notEmpty().withMessage('cannot be empty'),
   body('subcategory').optional().trim().notEmpty().withMessage('cannot be empty'),
   body('productType').optional().trim().notEmpty().withMessage('cannot be empty'),
-  body('qrCodeImage').optional().trim().isURL().withMessage('must be a URL'),
-  body('linkInQrCode').optional().trim().isURL().withMessage('must be a URL'),
+  body('qrCodeImage').optional().trim().custom(httpUrl).withMessage('must be a URL'),
+  body('linkInQrCode').optional().trim().custom(httpUrl).withMessage('must be a URL'),
   body('productPdfPath').optional().trim().notEmpty().withMessage('cannot be empty'),
-  body('productImageUrl').optional().trim().isURL().withMessage('must be a URL'),
+  body('productImageUrl').optional().trim().custom(httpUrl).withMessage('must be a URL'),
   statusValidator(),
   body('expiryDate').optional().isISO8601().withMessage('must be a valid ISO 8601 date'),
   body('generatedBy').optional().trim().notEmpty().withMessage('cannot be empty'),

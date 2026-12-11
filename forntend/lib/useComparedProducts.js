@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo } from "react";
 
-import { allProducts } from "@/data/products";
 import {
   fetchProducts,
   selectProductItems,
@@ -66,7 +65,6 @@ export default function useComparedProducts(compareItem = []) {
       selectedProduct,
       ...products,
       ...localProducts,
-      ...allProducts.map(normalizeProduct),
     ]);
 
     return compareItem
